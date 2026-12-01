@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-navy: #071d49;
+  --color-brand: #00852b;
+  --color-forest: #006b22;
+  --color-sun: #ffc928;
+  --color-soft: #f5f7fa;
+  --color-line: #e5e7eb;
+  --color-muted: #667085;
+  --color-ink: #101828;
+}
+
+body { @apply font-sans text-ink antialiased; }
+button:not(:disabled), select { cursor: pointer; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--color-brand); }
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+input[type='radio']:checked { background: radial-gradient(circle, currentColor 52%, transparent 60%); }
+/* Desktop is the 1440px design scaled to the screen (16px root at 1440), capped for very large displays. */
+@media (min-width: 1024px) { html { font-size: min(calc(100vw / 90), 24px); } }
+@media print { header, footer, aside { display: none !important; } }

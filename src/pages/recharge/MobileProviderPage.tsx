@@ -1,0 +1,29 @@
+import { useState } from 'react'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Field from '../../components/ui/Field'
+import RechargeLayout from './RechargeLayout'
+
+const operators = ['Jio', 'Airtel', 'Vi', 'BSNL']
+
+export default function MobileProviderPage() {
+  const [query, setQuery] = useState('')
+  return (
+    <RechargeLayout title="Choose your mobile provider" subtitle="Select your operator to find the right recharge plans.">
+      <Card title="Find a provider">
+        <div className="space-y-4">
+          <Field label="Search providers" placeholder="Search by operator name" value={query} onChange={(e) => setQuery(e.target.value)} />
+          {operators.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => (
+            <Card key={name} title={name}>
+              <p className="mb-4 text-xs text-muted">Prepaid mobile recharge</p>
+              {/* Only Jio has sample plans in this prototype. */}
+              <Button variant="outline" to={name === 'Jio' ? '/recharge/mobile/details' : undefined} disabled={name !== 'Jio'}>
+                {name === 'Jio' ? 'Select Jio' : 'Sample option'}
+              </Button>
+            </Card>
+          ))}
+        </div>
+      </Card>
+    </RechargeLayout>
+  )
+}
