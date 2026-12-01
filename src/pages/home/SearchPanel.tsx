@@ -19,11 +19,11 @@ export default function SearchPanel() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl bg-white p-4 shadow-xl shadow-navy/15 sm:p-6 sm:pb-9">
-      <div className="grid rounded-2xl bg-soft sm:grid-cols-3" role="tablist">
+    <form onSubmit={submit} className="rounded-3xl bg-white p-4 shadow-[inset_0_1px_0_#fff,0_0.625rem_0_#b9c4dc,0_1.75rem_3rem_rgb(0_0_0/0.4)] sm:p-6 sm:pb-9">
+      <div className="grid rounded-2xl bg-soft shadow-[inset_0_0.1875rem_0.5rem_rgb(7_29_73/0.12)] sm:grid-cols-3" role="tablist">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setParams({ tab: id as Tab }, { replace: true, preventScrollReset: true })}
-            className={cn('flex h-14 items-center justify-center gap-5 rounded-2xl text-lg font-semibold sm:h-16 sm:text-base lg:pr-11 lg:text-xl', tab === id ? 'bg-brand text-white' : 'text-navy')}>
+            className={cn('flex h-14 items-center justify-center gap-5 rounded-2xl text-lg font-semibold sm:h-16 sm:text-base lg:pr-11 lg:text-xl', tab === id ? 'raised-green -translate-y-1 text-white' : 'text-navy')}>
             <Icon className={cn('size-6', tab === id && 'text-sun')} /> {label}
           </button>
         ))}
@@ -36,7 +36,7 @@ export default function SearchPanel() {
         )}
       </div>
       <SearchFields key={`${tab}-${roundTrip}`} fields={searchFields(tab, roundTrip)} swappable={tab !== 'recharge'} />
-      <Button type="submit" className="mt-8">
+      <Button type="submit" className="raised-green pressable mt-8">
         {tab === 'flights' && <span aria-hidden>✈️</span>} {submitLabels[tab]}
       </Button>
     </form>

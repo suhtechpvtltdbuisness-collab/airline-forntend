@@ -1,4 +1,4 @@
-import { Monitor } from 'lucide-react'
+import { Headphones, Monitor, Plane, ShieldCheck, Zap } from 'lucide-react'
 import goa from '../assets/goa.jpg'
 import jaipur from '../assets/jaipur.jpg'
 import kashmir from '../assets/kashmir.jpg'
@@ -25,10 +25,10 @@ export const destinations = [
 ]
 
 export const benefits = [
-  { icon: '✈️', title: 'Easy Booking', text: 'Find your next flight or bus in just a few steps.' },
-  { icon: '✔', title: 'Secure Payment Processing', text: 'Continue securely with our hosted payment partner.' },
-  { icon: 'ϟ', title: 'Convenient Recharge', text: 'Everyday recharges and bills, together in one place.' },
-  { icon: '♡', title: '24/7 Customer Support', text: 'Support for your bookings, payments and refunds.' },
+  { icon: Plane, title: 'Easy Booking', text: 'Find your next flight or bus in just a few steps.' },
+  { icon: ShieldCheck, title: 'Secure Payment Processing', text: 'Continue securely with our hosted payment partner.' },
+  { icon: Zap, title: 'Convenient Recharge', text: 'Everyday recharges and bills, together in one place.' },
+  { icon: Headphones, title: '24/7 Customer Support', text: 'Support for your bookings, payments and refunds.' },
 ]
 
 export const offers = [
