@@ -22,7 +22,7 @@ export default function HelpPage() {
       </Card>
       <div className="grid gap-4 md:grid-cols-3">
         {topics.map((topic) => (
-          <Card key={topic} title={topic}>
+          <Card lift key={topic} title={topic}>
             <p className="mb-4 text-muted">Get step-by-step guidance and help with your request.</p>
             <Button variant="outline" to="/help/faqs">Explore {topic}</Button>
           </Card>

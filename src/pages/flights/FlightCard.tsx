@@ -13,7 +13,7 @@ interface Props {
 export default function FlightCard({ flight = flights[0], price = flight.price, children }: Props) {
   const stop = (time: string, place: string) => <p className="text-xl/7 font-semibold text-navy">{time}<br />{place}</p>
   return (
-    <Card title={`${flight.airline} · ${flight.code}`}>
+    <Card lift title={`${flight.airline} · ${flight.code}`}>
       <div className="flex flex-wrap items-start justify-between gap-4 sm:grid sm:grid-cols-3">
         {stop(flight.depart, 'DEL · New Delhi')}
         <p className="order-last w-full leading-[1.375rem] text-muted sm:order-none sm:w-auto">

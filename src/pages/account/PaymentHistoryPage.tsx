@@ -23,7 +23,7 @@ export default function PaymentHistoryPage() {
         </label>
         <div className="mt-4 space-y-4">
           {transactions.filter((item) => item.title.includes(filter)).map(({ title, ref, status, to }) => (
-            <Card key={ref} title={title}>
+            <Card lift key={ref} title={title}>
               <p className="text-xs text-muted">{ref} · 30 November 2026</p>
               <p className={cn('my-4 text-sm font-semibold', tones[status])}>{status}</p>
               <Button variant="outline" to={to}>{status === 'Success' ? 'View Receipt' : 'Check Transaction'}</Button>

@@ -14,7 +14,7 @@ export default function MobileProviderPage() {
         <div className="space-y-4">
           <Field label="Search providers" placeholder="Search by operator name" value={query} onChange={(e) => setQuery(e.target.value)} />
           {operators.filter((name) => name.toLowerCase().includes(query.toLowerCase())).map((name) => (
-            <Card key={name} title={name}>
+            <Card lift key={name} title={name}>
               <p className="mb-4 text-xs text-muted">Prepaid mobile recharge</p>
               {/* Only Jio has sample plans in this prototype. */}
               <Button variant="outline" to={name === 'Jio' ? '/recharge/mobile/details' : undefined} disabled={name !== 'Jio'}>

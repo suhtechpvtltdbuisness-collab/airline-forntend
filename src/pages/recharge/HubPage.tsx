@@ -10,7 +10,7 @@ export default function HubPage() {
       <Card title="What would you like to pay?">
         <div className="grid gap-4 sm:grid-cols-2">
           {services.map(({ slug, name, blurb, icon: Icon, amber }) => (
-            <article key={slug} className="rounded-2xl border border-line p-6">
+            <article key={slug} className="card card-lift bg-white p-6">
               <Icon className={cn('size-10', amber ? 'text-amber-500' : 'text-brand')} />
               <h3 className="mt-4 text-xl/7 font-semibold text-navy">{name}</h3>
               <p className="mt-4 text-xs text-muted">{blurb}</p>

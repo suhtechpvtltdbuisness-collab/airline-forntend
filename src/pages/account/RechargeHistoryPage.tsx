@@ -11,7 +11,7 @@ export default function RechargeHistoryPage() {
   return (
     <AccountLayout title="Recharge History" subtitle="Your recent recharges and utility payments.">
       {history.map(({ title, detail, receipt }) => (
-        <Card key={title} title={title}>
+        <Card lift key={title} title={title}>
           <p className="text-brand">{detail}</p>
           <p className="my-4 text-xs text-muted">30 November 2026</p>
           <Button variant="outline" to={receipt}>View Receipt</Button>

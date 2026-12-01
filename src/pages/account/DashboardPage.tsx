@@ -10,7 +10,7 @@ export default function DashboardPage() {
     <AccountLayout title="Dashboard" subtitle="Welcome back, Aarav. Your next journey starts here.">
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {stats.map(([label, value]) => (
-          <Card key={label} title={label}><p className="text-[2.5rem]/[3.25rem] font-bold text-brand">{value}</p></Card>
+          <Card lift key={label} title={label}><p className="text-[2.5rem]/[3.25rem] font-bold text-brand">{value}</p></Card>
         ))}
       </div>
       <Card title="Your upcoming trip">

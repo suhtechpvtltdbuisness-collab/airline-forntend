@@ -14,7 +14,7 @@ export default function PlansPage() {
         </p>
         <div className="space-y-4">
           {plans.map(({ price, details }, index) => (
-            <Card key={price} title={`₹${price}`}>
+            <Card lift key={price} title={`₹${price}`}>
               <p className="text-muted">{details}</p>
               <p className="my-4 text-xs text-muted">Sample plan · Provider availability may change.</p>
               <Button to={index === 0 ? '/recharge/mobile/review' : undefined} disabled={index > 0}>

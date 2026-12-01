@@ -5,7 +5,7 @@ import { inr } from '../../utils/format'
 
 export default function BusCard({ bus = buses[0], children }: { bus?: (typeof buses)[number]; children?: ReactNode }) {
   return (
-    <Card title={`${bus.operator} · AC Sleeper`}>
+    <Card lift title={`${bus.operator} · AC Sleeper`}>
       <p className="flex flex-wrap gap-x-5 text-xl font-semibold text-navy">
         <span>Delhi&nbsp; {bus.depart}</span>
         <span aria-hidden>────→</span>

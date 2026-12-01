@@ -8,7 +8,7 @@ export default function Offers() {
       <p className="mt-2 text-muted">Exclusive offers · Sample promotions for this prototype</p>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {offers.map(({ tag, title, code }) => (
-          <Link to="/offers" key={code} className="flex h-54 flex-col rounded-2xl border border-line bg-white p-6">
+          <Link to="/offers" key={code} className="flex h-54 flex-col card card-lift bg-white p-6">
             <p className="text-sm font-semibold text-brand">{tag}</p>
             <h3 className="mt-5 h-[5.25rem] text-xl/7 font-semibold text-navy">{title}</h3>
             <p className="text-sm font-bold text-navy">Code: {code}</p>

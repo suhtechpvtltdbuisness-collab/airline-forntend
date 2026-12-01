@@ -28,3 +28,18 @@ input[type='radio']:checked { background: radial-gradient(circle, currentColor 5
 /* Desktop is the 1440px design scaled to the screen (16px root at 1440), capped for very large displays. */
 @media (min-width: 1024px) { html { font-size: min(calc(100vw / 90), 24px); } }
 @media print { header, footer, aside { display: none !important; } }
+
+/* Shared card surface: 20px radius, very light border, soft floating shadow. */
+@utility card {
+  border: 1px solid #eaecf0;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 0.5rem 1.5rem rgb(16 24 40 / 0.07);
+}
+@utility card-lift {
+  transition: translate 0.25s ease, box-shadow 0.25s ease;
+  &:hover, &:focus-visible, &:focus-within {
+    translate: 0 -0.4375rem;
+    box-shadow: 0 2px 4px rgb(16 24 40 / 0.05), 0 1rem 2rem rgb(16 24 40 / 0.11);
+  }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
