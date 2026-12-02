@@ -1,8 +1,5 @@
-import { Route } from 'react-router-dom'
-import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
+import { Navigate, Route } from 'react-router-dom'
 import LoginPage from '../pages/auth/LoginPage'
-import OtpPage from '../pages/auth/OtpPage'
-import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
 import SignupPage from '../pages/auth/SignupPage'
 import DestinationsPage from '../pages/info/DestinationsPage'
 import LegalPage from '../pages/info/LegalPage'
@@ -18,10 +15,8 @@ export const authRoutes = (
   <>
     <Route path="login" element={<LoginPage />} />
     <Route path="signup" element={<SignupPage />} />
-    <Route path="verify" element={<OtpPage key="mobile" title="Verify your mobile" />} />
-    <Route path="verify-identity" element={<OtpPage key="identity" title="Verify your identity" />} />
-    <Route path="forgot-password" element={<ForgotPasswordPage />} />
-    <Route path="reset-password" element={<ResetPasswordPage />} />
+    {/* Customers use mobile OTP only: there are no passwords to verify, forget or reset. */}
+    {['verify', 'verify-identity', 'forgot-password', 'reset-password'].map((path) => <Route key={path} path={path} element={<Navigate to="/login" replace />} />)}
   </>
 )
 

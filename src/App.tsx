@@ -16,11 +16,13 @@ import FlightSearchPage from './pages/flights/FlightSearchPage'
 import FlightTicketPage from './pages/flights/FlightTicketPage'
 import TravellersPage from './pages/flights/TravellersPage'
 import HomePage from './pages/home/HomePage'
+import { adminRoutes, partnerRoutes } from './routes/portals'
 import { accountRoutes, authRoutes, infoRoutes, rechargeRoutes, supportRoutes } from './routes'
 
 export default function App() {
   return (
     <Routes>
+      {adminRoutes}
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
         <Route path="flights">
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="payment" element={<BusPaymentPage />} />
           <Route path="ticket" element={<BusTicketPage />} />
         </Route>
+        {partnerRoutes}
         {rechargeRoutes}
         {authRoutes}
         {accountRoutes}

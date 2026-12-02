@@ -1,4 +1,5 @@
 import { Route } from 'react-router-dom'
+import RequireAuth from '../components/layout/RequireAuth'
 import BookingDetailsPage from '../pages/account/BookingDetailsPage'
 import BookingsPage from '../pages/account/BookingsPage'
 import CancelPage from '../pages/account/CancelPage'
@@ -11,9 +12,8 @@ import RechargeHistoryPage from '../pages/account/RechargeHistoryPage'
 import RefundPage from '../pages/account/RefundPage'
 import TicketPage from '../pages/account/TicketPage'
 
-// No auth guard: there is no authentication service yet.
 export const accountRoutes = (
-  <Route path="account">
+  <Route path="account" element={<RequireAuth />}>
     <Route index element={<DashboardPage />} />
     <Route path="profile" element={<ProfilePage />} />
     <Route path="passengers" element={<PassengersPage />} />

@@ -1,13 +1,15 @@
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
+import { useAuth } from '../../context/AuthContext'
 import AccountLayout from './AccountLayout'
 
 const stats = [['Total Bookings', 12], ['Completed', 8], ['Upcoming', 3], ['Cancelled', 1]]
 const recent = [['Flight ticket', '₹5,420'], ['Mobile recharge', '₹299'], ['Electricity bill', '₹1,840']]
 
 export default function DashboardPage() {
+  const { user } = useAuth()
   return (
-    <AccountLayout title="Dashboard" subtitle="Welcome back, Aarav. Your next journey starts here.">
+    <AccountLayout title="Dashboard" subtitle={`Welcome back, ${user?.firstName || 'there'}. Your next journey starts here.`}>
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {stats.map(([label, value]) => (
           <Card lift key={label} title={label}><p className="text-[2.5rem]/[3.25rem] font-bold text-brand">{value}</p></Card>

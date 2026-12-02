@@ -1,13 +1,12 @@
 import { Zap, ShieldCheck } from 'lucide-react'
 import type { FormEvent, ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import artwork from '../../assets/auth.jpg'
 import { cn } from '../../utils/format'
 
 interface Props {
   title: string
   subtitle: string
-  next: string
+  onSubmit: () => void
   children: ReactNode
 }
 
@@ -23,12 +22,10 @@ const features = [
   { icon: <Zap className="size-7 fill-sun text-sun" />, label: 'Instant Booking' },
 ]
 
-/** Demo only: there is no authentication service, so submitting just moves to the next screen. */
-export default function AuthLayout({ title, subtitle, next, children }: Props) {
-  const navigate = useNavigate()
+export default function AuthLayout({ title, subtitle, onSubmit, children }: Props) {
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    navigate(next)
+    onSubmit()
   }
 
   return (

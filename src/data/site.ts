@@ -7,6 +7,6 @@ export const navLinks = [
 
 export const footerColumns = [
   { title: 'Explore', links: navLinks.slice(0, 3) },
-  { title: 'Company', links: [{ label: 'About Two2Pay', to: '/about' }, { label: 'Contact Us', to: '/help/contact' }, { label: 'FAQs', to: '/help/faqs' }] },
+  { title: 'Company', links: [{ label: 'About Two2Pay', to: '/about' }, { label: 'Contact Us', to: '/help/contact' }, { label: 'Become a Partner', to: '/partner/signup' }, { label: 'FAQs', to: '/help/faqs' }] },
   { title: 'Legal', links: [{ label: 'Terms & Conditions', to: '/terms' }, { label: 'Privacy Policy', to: '/privacy' }, { label: 'Refund & Cancellation Policy', to: '/refund-policy' }] },
 ]

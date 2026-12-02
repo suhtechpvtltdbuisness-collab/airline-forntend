@@ -3,11 +3,15 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { navLinks } from '../../data/site'
 import { cn } from '../../utils/format'
+import { useAuth } from '../../context/AuthContext'
 import { UserIcon } from '../ui/icons'
 import Logo from './Logo'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const { status, user } = useAuth()
+  const signedIn = status === 'authed'
+  const name = user?.firstName?.trim() || 'My Account'
   return (
     <header className="bg-navy text-white">
       <div className="mx-auto flex max-w-[90rem] flex-wrap items-center px-4 py-2 lg:h-[4.5rem] lg:flex-nowrap lg:px-16 lg:py-0">
@@ -28,8 +32,8 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        <Link to="/login" className="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[0.625rem] bg-sun px-2.5 text-xs sm:ml-2 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm font-semibold text-ink lg:ml-0 lg:px-5">
-          <UserIcon className="size-4 sm:size-5" /> Login / Signup
+        <Link to={signedIn ? '/account' : '/login'} className="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[0.625rem] bg-sun px-2.5 text-xs sm:ml-2 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm font-semibold text-ink lg:ml-0 lg:px-5">
+          <UserIcon className="size-4 sm:size-5" /> {signedIn ? name : 'Login / Signup'}
         </Link>
       </div>
     </header>

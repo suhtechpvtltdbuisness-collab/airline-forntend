@@ -3,15 +3,16 @@ import { useState, type InputHTMLAttributes, type ReactNode, type Ref } from 're
 import { Link } from 'react-router-dom'
 import { cn } from '../../utils/format'
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & { icon: ReactNode; ref?: Ref<HTMLInputElement> }
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { icon: ReactNode; prefix?: string; ref?: Ref<HTMLInputElement> }
 
 /** Pill input with a leading icon; password fields get a show/hide toggle. */
-export function AuthField({ icon, type, className, ...props }: FieldProps) {
+export function AuthField({ icon, prefix, type, className, ...props }: FieldProps) {
   const [shown, setShown] = useState(false)
   const isPassword = type === 'password'
   return (
     <label className={cn('flex h-14 items-center gap-3.5 rounded-full border border-[#d3dcf5] bg-[#f4f7ff] px-5 text-navy focus-within:border-navy', className)}>
       <span className="flex size-5 shrink-0 items-center justify-center [&>svg]:size-5">{icon}</span>
+      {prefix && <span className="text-base font-semibold text-navy">{prefix}</span>}
       <input
         type={isPassword && shown ? 'text' : type}
         aria-label={props.placeholder}
@@ -36,12 +37,14 @@ interface ButtonProps {
   variant?: keyof typeof buttonStyles
   to?: string
   type?: 'button' | 'submit'
+  disabled?: boolean
+  onClick?: () => void
   children: ReactNode
 }
 
-export function AuthButton({ variant = 'primary', to, type = 'button', children }: ButtonProps) {
+export function AuthButton({ variant = 'primary', to, type = 'button', disabled, onClick, children }: ButtonProps) {
   const classes = cn('flex h-14 w-full items-center justify-center gap-2 rounded-full px-4 text-base font-bold transition', buttonStyles[variant])
-  return to ? <Link to={to} className={classes}>{children}</Link> : <button type={type} className={classes}>{children}</button>
+  return to ? <Link to={to} className={classes}>{children}</Link> : <button type={type} disabled={disabled} onClick={onClick} className={cn(classes, 'disabled:opacity-60')}>{children}</button>
 }
 
 export function AuthTabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string; icon: ReactNode }[]; value: T; onChange: (id: T) => void }) {

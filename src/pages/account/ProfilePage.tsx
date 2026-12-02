@@ -1,32 +1,46 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
-import { useBooking } from '../../context/BookingContext'
-import type { Traveller } from '../../types/booking'
-import { formValues } from '../../utils/form'
+import { useAuth } from '../../context/AuthContext'
+import { ApiError } from '../../lib/api'
 import AccountLayout from './AccountLayout'
 
 export default function ProfilePage() {
-  const { traveller, update } = useBooking()
-  // Kept in memory only; there is no profile API yet.
-  const save = (event: FormEvent<HTMLFormElement>) => update({ traveller: { ...traveller, ...formValues<Partial<Traveller>>(event) } })
+  const { user, updateProfile } = useAuth()
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const text = (key: string) => String(form.get(key) ?? '').trim()
+    setSaving(true)
+    setNotice(null)
+    try {
+      await updateProfile({ firstName: text('firstName'), lastName: text('lastName'), ...(text('email') && { email: text('email') }) })
+      setNotice({ ok: true, text: 'Profile saved.' })
+    } catch (error) {
+      setNotice({ ok: false, text: error instanceof ApiError ? error.message : 'Could not save your profile. Please try again.' })
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <AccountLayout title="My Profile" subtitle="Keep your contact details up to date.">
       <Card title="Personal information">
         <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name" name="name" defaultValue={traveller.name} required />
-          <Field label="Date of birth" name="dob" defaultValue={traveller.dob} required />
-          <Field label="Email" name="email" type="email" defaultValue={traveller.email} required />
-          <Field label="Mobile" name="mobile" type="tel" defaultValue={traveller.mobile} required />
-          <Field label="Gender" name="gender" defaultValue={traveller.gender} className="sm:col-span-2" />
-          <Button type="submit" className="sm:col-span-2">Save Profile</Button>
+          <Field label="First name" name="firstName" defaultValue={user?.firstName ?? ''} required />
+          <Field label="Last name" name="lastName" defaultValue={user?.lastName ?? ''} required />
+          <Field label="Email" name="email" type="email" defaultValue={user?.email ?? ''} className="sm:col-span-2" />
+          <Field label="Mobile" name="mobile" type="tel" value={`${user?.countryCode ?? '+91'} ${user?.mobile ?? ''}`} readOnly className="sm:col-span-2" />
+          {notice && <p role="status" className={`sm:col-span-2 text-sm font-semibold ${notice.ok ? 'text-brand' : 'text-red-600'}`}>{notice.text}</p>}
+          <Button type="submit" disabled={saving} className="sm:col-span-2">{saving ? 'Saving…' : 'Save Profile'}</Button>
         </form>
       </Card>
       <Card title="Account security">
-        <p className="mb-4 text-muted">Your mobile number is verified. For account changes, an additional verification may be required.</p>
-        <Button variant="outline" to="/reset-password">Change Password</Button>
+        <p className="text-muted">You sign in with a one-time code sent to your verified mobile number, so there is no password to manage. To change your number, contact support.</p>
       </Card>
     </AccountLayout>
   )
