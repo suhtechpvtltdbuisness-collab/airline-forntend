@@ -10,8 +10,8 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   return (
     <header className="bg-navy text-white">
-      <div className="mx-auto flex max-w-[90rem] flex-wrap items-center px-4 py-4 lg:h-24 lg:flex-nowrap lg:px-16 lg:py-0">
-        <Logo className="w-36 mix-blend-lighten sm:w-64" />
+      <div className="mx-auto flex max-w-[90rem] flex-wrap items-center px-4 py-2 lg:h-[4.5rem] lg:flex-nowrap lg:px-16 lg:py-0">
+        <Logo className="h-12 w-auto sm:h-14" />
         <button className="ml-auto p-2 lg:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
@@ -22,12 +22,13 @@ export default function Navbar() {
           )}
         >
           {navLinks.map((link, index) => (
-            <Link key={link.label} to={link.to} onClick={() => setOpen(false)} className={cn('py-3', index === 0 && 'lg:ml-auto', index === navLinks.length - 1 && 'lg:ml-auto lg:mr-8')}>
+            <Link key={link.label} to={link.to} onClick={() => setOpen(false)} className={cn('group relative py-3 lg:self-center', index === 0 && 'lg:ml-auto', index === navLinks.length - 1 && 'lg:ml-auto lg:mr-8')}>
               {link.label}
+              <span className="absolute inset-x-0 bottom-1 h-0.5 origin-left scale-x-0 bg-sun transition-transform duration-300 group-hover:scale-x-100" />
             </Link>
           ))}
         </nav>
-        <Link to="/login" className="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[0.625rem] bg-sun px-2.5 text-xs sm:ml-2 sm:h-12 sm:gap-2 sm:px-4 sm:text-sm font-semibold text-ink lg:ml-0 lg:px-5">
+        <Link to="/login" className="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[0.625rem] bg-sun px-2.5 text-xs sm:ml-2 sm:h-11 sm:gap-2 sm:px-4 sm:text-sm font-semibold text-ink lg:ml-0 lg:px-5">
           <UserIcon className="size-4 sm:size-5" /> Login / Signup
         </Link>
       </div>

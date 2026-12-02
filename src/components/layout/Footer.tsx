@@ -23,7 +23,7 @@ export default function Footer() {
       <div className="relative mx-auto max-w-[90rem] px-6 pt-6 pb-8 lg:px-16">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-[34.5rem_16rem_16rem_1fr] lg:gap-0">
           <div className="col-span-full lg:col-span-1">
-            <Logo className="w-48 mix-blend-lighten sm:w-64" />
+            <Logo className="h-20 w-auto" />
             <p className="mt-4 text-xl font-semibold">Travel better. <span className="text-sun">Pay smarter.</span></p>
             <p className="mt-3 text-white/70">Your travel & utility companion, all in one place.</p>
           </div>
