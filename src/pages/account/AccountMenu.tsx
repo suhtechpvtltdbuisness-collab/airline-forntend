@@ -6,8 +6,8 @@ import { cn } from '../../utils/format'
 const items = [
   { label: 'Dashboard', to: '/account', highlight: true },
   { label: 'My Profile', to: '/account/profile', highlight: true },
-  { label: 'My Flight Bookings', to: '/account/bookings' },
-  { label: 'My Bus Bookings', to: '/account/bookings' },
+  { label: 'My Flight Bookings', to: '/account/bookings?type=FLIGHT' },
+  { label: 'My Bus Bookings', to: '/account/bookings?type=BUS' },
   { label: 'Recharge History', to: '/account/recharges', highlight: true },
   { label: 'Payment History', to: '/account/payments' },
   { label: 'Saved Passengers', to: '/account/passengers', highlight: true },

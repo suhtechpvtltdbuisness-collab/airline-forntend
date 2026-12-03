@@ -1,20 +1,21 @@
 import { Bus, Check, Copy, Plane, ReceiptText, Smartphone } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { offers } from '../../data/home'
+import { useOffers } from '../../lib/content'
 import { reset, track } from '../../utils/tilt'
 import Section from './Section'
 
-// Icon and [light, dark] accent for each offer, in the order of the data.
-const styles = [
-  { icon: Plane, from: '#2f8cff', to: '#0a4bb5' },
-  { icon: Bus, from: '#8b6cff', to: '#4a22c4' },
-  { icon: Smartphone, from: '#1fb85a', to: '#00662a' },
-  { icon: ReceiptText, from: '#ff8a3d', to: '#c2410c' },
-]
+// Icon and [light, dark] accent for each service.
+const styles = {
+  FLIGHT: { icon: Plane, from: '#2f8cff', to: '#0a4bb5' },
+  BUS: { icon: Bus, from: '#8b6cff', to: '#4a22c4' },
+  RECHARGE: { icon: Smartphone, from: '#1fb85a', to: '#00662a' },
+  BILL: { icon: ReceiptText, from: '#ff8a3d', to: '#c2410c' },
+}
 
 export default function Offers() {
   const [copied, setCopied] = useState('')
+  const offers = useOffers()
   const copy = (code: string) =>
     navigator.clipboard?.writeText(code).then(() => {
       setCopied(code)
@@ -23,10 +24,10 @@ export default function Offers() {
 
   return (
     <Section title="A little more value for every journey" className="bg-soft pt-12 pb-14">
-      <p className="mt-2 text-muted">Exclusive offers · Sample promotions for this prototype</p>
+      <p className="mt-2 text-muted">Exclusive offers on travel and everyday payments</p>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {offers.map(({ tag, title, code }, index) => {
-          const { icon: Icon, from, to } = styles[index]
+        {offers.map(({ tag, title, code, service }) => {
+          const { icon: Icon, from, to } = styles[service] ?? styles.FLIGHT
           return (
             <div key={code} onPointerMove={track} onPointerLeave={reset} className="tilt hover:z-10" style={{ '--from': from, '--to': to } as CSSProperties}>
               <article className="tilt-body coupon relative flex h-full flex-col">

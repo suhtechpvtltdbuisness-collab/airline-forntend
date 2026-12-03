@@ -4,6 +4,8 @@ import BookingDetailsPage from '../pages/account/BookingDetailsPage'
 import BookingsPage from '../pages/account/BookingsPage'
 import CancelPage from '../pages/account/CancelPage'
 import CancelReceivedPage from '../pages/account/CancelReceivedPage'
+import OrderPage from '../pages/account/OrderPage'
+import RefundsPage from '../pages/account/RefundsPage'
 import DashboardPage from '../pages/account/DashboardPage'
 import PassengersPage from '../pages/account/PassengersPage'
 import PaymentHistoryPage from '../pages/account/PaymentHistoryPage'
@@ -26,7 +28,8 @@ export const accountRoutes = (
     <Route path="ticket" element={<TicketPage />} />
     <Route path="cancel" element={<CancelPage />} />
     <Route path="cancel/received" element={<CancelReceivedPage />} />
-    <Route path="refund" element={<RefundPage status="pending" />} />
+    <Route path="orders/:id" element={<OrderPage />} />
+    <Route path="refund" element={<RefundsPage />} />
     <Route path="refund/completed" element={<RefundPage status="completed" />} />
   </Route>
 )

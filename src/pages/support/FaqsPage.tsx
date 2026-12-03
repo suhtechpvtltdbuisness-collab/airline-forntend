@@ -2,11 +2,12 @@ import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { helpFaqs } from '../../data/support'
+import { useFaqs } from '../../lib/content'
 import SupportLayout from './SupportLayout'
 
 export default function FaqsPage() {
   const query = useSearchParams()[0].get('q')?.toLowerCase() ?? ''
-  const matches = helpFaqs.filter((faq) => faq.join(' ').toLowerCase().includes(query))
+  const matches = useFaqs(helpFaqs).filter((faq) => faq.join(' ').toLowerCase().includes(query))
 
   return (
     <SupportLayout title="Help Center & FAQs" subtitle="Find answers before, during and after your journey.">

@@ -1,4 +1,5 @@
 import { Navigate, Route } from 'react-router-dom'
+import RequireAuth from '../components/layout/RequireAuth'
 import LoginPage from '../pages/auth/LoginPage'
 import SignupPage from '../pages/auth/SignupPage'
 import DestinationsPage from '../pages/info/DestinationsPage'
@@ -25,9 +26,11 @@ export const supportRoutes = (
     <Route index element={<HelpPage />} />
     <Route path="faqs" element={<FaqsPage />} />
     <Route path="contact" element={<ContactPage />} />
-    <Route path="ticket" element={<TicketStatusPage />} />
-    <Route path="ticket/new" element={<NewTicketPage />} />
-    <Route path="ticket/open" element={<TicketOpenPage />} />
+    <Route element={<RequireAuth />}>
+      <Route path="ticket" element={<TicketStatusPage />} />
+      <Route path="ticket/new" element={<NewTicketPage />} />
+      <Route path="ticket/open" element={<TicketOpenPage />} />
+    </Route>
   </Route>
 )
 

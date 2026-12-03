@@ -1,10 +1,11 @@
 import { ArrowRight, Plane } from 'lucide-react'
-import type { FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useBooking } from '../../context/BookingContext'
+import { useApi } from '../../lib/useApi'
 import { cn } from '../../utils/format'
-import { searchFields, submitLabels, tabs, type Tab } from './searchConfig'
-import SearchFields from './SearchFields'
+import { fallback, searchFields, submitLabels, tabs, type Tab } from './searchConfig'
+import SearchFields, { type Values } from './SearchFields'
 import TripToggle from './TripToggle'
 
 export default function SearchPanel() {
@@ -13,9 +14,43 @@ export default function SearchPanel() {
   const navigate = useNavigate()
   const tab = tabs.find((t) => t.id === params.get('tab'))?.id ?? 'flights'
 
+  // Each tab keeps its own entries.
+  const [entries, setEntries] = useState<Record<Tab, Values>>({ flights: {}, buses: {}, recharge: {} })
+  const [error, setError] = useState('')
+  const values = entries[tab]
+  const set = (name: string, value: string) => {
+    setError('')
+    setEntries((all) => {
+      const next = { ...all[tab], [name]: value }
+      // A return date earlier than the departure no longer makes sense.
+      if (name === 'date' && next.return && next.return < value) next.return = ''
+      return { ...all, [tab]: next }
+    })
+  }
+
+  // The response format is not documented, so any entry that lacks a code or name is skipped.
+  const airports = useApi<{ code?: string; city?: string; name?: string }[]>('/b2c/flights/airports').data
+  const cities = useApi<(string | { name?: string })[]>('/b2c/buses/cities').data
+  const operators = useApi<{ id?: string; name?: string }[]>('/b2c/recharge/operators').data
+  const live = {
+    airports: airports?.flatMap(({ code, city, name }) => (code ? [{ value: code, label: `${city ?? name ?? code} (${code})` }] : [])),
+    cities: cities?.flatMap((item) => { const name = typeof item === 'string' ? item : item.name; return name ? [{ value: name, label: name }] : [] }),
+    operators: operators?.flatMap(({ id, name }) => (id ? [{ value: id, label: name ?? id }] : [])),
+  }
+  const lists = {
+    airports: live.airports?.length ? live.airports : fallback.airports,
+    cities: live.cities?.length ? live.cities : fallback.cities,
+    operators: live.operators?.length ? live.operators : fallback.operators,
+  }
+
+  const fields = searchFields(tab, roundTrip, lists)
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    navigate(tab === 'recharge' ? '/recharge/mobile/details' : `/${tab}/results`)
+    if (values.from && values.from === values.to) return setError('From and To city must be different.')
+    const search = new URLSearchParams(Object.entries(values).filter(([, value]) => value))
+    const path = tab !== 'recharge' ? `/${tab}/results` : values.category === 'mobile' ? '/recharge/mobile/details' : `/recharge/${values.category}`
+    navigate(`${path}?${search}`)
   }
 
   return (
@@ -44,12 +79,13 @@ export default function SearchPanel() {
           <TripToggle roundTrip={roundTrip} onChange={(value) => update({ roundTrip: value })} />
         )}
       </div>
-      <div key={`${tab}-${roundTrip}`} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
-        <SearchFields fields={searchFields(tab, roundTrip)} />
+      <div key={`${tab}-${roundTrip}`} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(var(--fields),minmax(0,1fr))_auto]" style={{ '--fields': fields.length } as CSSProperties}>
+        <SearchFields fields={fields} values={values} set={set} />
         <button type="submit" className="flex h-14 items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#ffd75e] to-[#f7b61c] px-5 text-base font-bold whitespace-nowrap text-navy shadow-[0_0.375rem_1rem_rgb(247_182_28/0.45),inset_0_1px_0_#fff] transition hover:brightness-95 active:translate-y-0.5 sm:col-span-2 lg:col-span-1">
           {tab === 'flights' && <Plane className="size-6 fill-navy" />} {submitLabels[tab]} <ArrowRight className="size-5" />
         </button>
       </div>
+      {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{error}</p>}
     </form>
   )
 }

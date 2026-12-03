@@ -1,14 +1,21 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import { flights } from '../../data/flights'
 import FlightCard from './FlightCard'
 import FlightFilters from './FlightFilters'
 import FlightLayout from './FlightLayout'
+import LiveResults from './LiveResults'
 import { useTrip } from './useTrip'
 
 const sorts = ['Recommended', 'Cheapest', 'Fastest'] as const
 
 export default function FlightResultsPage() {
+  const [params] = useSearchParams()
+  return params.get('from') && params.get('to') && params.get('date') ? <LiveResults key={params.toString()} /> : <SampleResults />
+}
+
+function SampleResults() {
   const [sort, setSort] = useState<(typeof sorts)[number]>('Recommended')
   const { roundTrip, total } = useTrip()
   const sorted = [...flights].sort((a, b) =>

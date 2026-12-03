@@ -1,31 +1,43 @@
+import { useEffect, useState } from 'react'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { useAuth } from '../../context/AuthContext'
+import { customerClient } from '../../lib/api'
+import type { Order } from '../../lib/orders'
 import AccountLayout from './AccountLayout'
+import OrderList from './OrderList'
 
-const stats = [['Total Bookings', 12], ['Completed', 8], ['Upcoming', 3], ['Cancelled', 1]]
-const recent = [['Flight ticket', '₹5,420'], ['Mobile recharge', '₹299'], ['Electricity bill', '₹1,840']]
+const stats = [['Total Bookings', ''], ['Completed', 'completed'], ['Upcoming', 'upcoming'], ['Cancelled', 'cancelled']]
+
+/** Reads only the total from the paging details of an order list. */
+function useCount(view: string) {
+  const [count, setCount] = useState<number | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    customerClient.full<Order[]>(`/b2c/orders?limit=1${view && `&view=${view}`}`, { auth: true })
+      .then(({ meta }) => { if (!cancelled) setCount(meta?.total ?? null) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [view])
+  return count
+}
+
+function Stat({ label, view }: { label: string; view: string }) {
+  return <Card lift title={label}><p className="text-[2.5rem]/[3.25rem] font-bold text-brand">{useCount(view) ?? '—'}</p></Card>
+}
 
 export default function DashboardPage() {
   const { user } = useAuth()
   return (
     <AccountLayout title="Dashboard" subtitle={`Welcome back, ${user?.firstName || 'there'}. Your next journey starts here.`}>
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {stats.map(([label, value]) => (
-          <Card lift key={label} title={label}><p className="text-[2.5rem]/[3.25rem] font-bold text-brand">{value}</p></Card>
-        ))}
+        {stats.map(([label, view]) => <Stat key={label} label={label} view={view} />)}
       </div>
-      <Card title="Your upcoming trip">
-        <p className="text-[1.75rem]/9 font-bold text-navy">New Delhi → Mumbai</p>
-        <p className="my-4 leading-[1.375rem]">05 December 2026 · 08:00 → 10:10<br />IndiGo · 6E 2031 · PNR Q7LM2K<br />Booking ID T2P-FL-261205 · Aarav Sharma</p>
-        <Button to="/account/bookings/flight">View Booking</Button>
-      </Card>
-      <Card title="Recent transactions">
-        <ul className="mb-4 leading-[1.375rem]">
-          {recent.map(([label, amount]) => <li key={label}>{label}&nbsp; ·&nbsp; 30 Nov 2026&nbsp; ·&nbsp; {amount}&nbsp; ·&nbsp; Success</li>)}
-        </ul>
-        <Button variant="outline" to="/account/payments">View All Transactions</Button>
-      </Card>
+      <h2 className="text-xl font-semibold text-navy">Upcoming trips</h2>
+      <OrderList params={{ view: 'upcoming', limit: '3' }} empty="No upcoming trips." />
+      <h2 className="text-xl font-semibold text-navy">Recent transactions</h2>
+      <OrderList params={{ limit: '3' }} empty="No transactions yet." />
+      <Button variant="outline" to="/account/payments">View All Transactions</Button>
     </AccountLayout>
   )
 }

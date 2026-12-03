@@ -1,8 +1,9 @@
 import { Plus } from 'lucide-react'
-import { faqs } from '../../data/home'
+import { useFaqs } from '../../lib/content'
 import Section from './Section'
 
 export default function Faqs() {
+  const faqs = useFaqs()
   return (
     <Section id="faqs" title="A few things you might want to know" className="pt-12 pb-15">
       <div className="mt-6 space-y-4">

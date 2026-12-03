@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import SiteLayout from './components/layout/SiteLayout'
+import BusBookPage from './pages/buses/BusBookPage'
+import FlightBookPage from './pages/flights/FlightBookPage'
 import BoardingPage from './pages/buses/BoardingPage'
 import BusPaymentPage from './pages/buses/BusPaymentPage'
 import BusResultsPage from './pages/buses/BusResultsPage'
@@ -28,6 +30,7 @@ export default function App() {
         <Route path="flights">
           <Route index element={<FlightSearchPage />} />
           <Route path="results" element={<FlightResultsPage />} />
+          <Route path="book" element={<FlightBookPage />} />
           <Route path="details" element={<FlightDetailsPage />} />
           <Route path="travellers" element={<TravellersPage />} />
           <Route path="review" element={<FlightReviewPage />} />
@@ -37,6 +40,7 @@ export default function App() {
         <Route path="buses">
           <Route index element={<BusSearchPage />} />
           <Route path="results" element={<BusResultsPage />} />
+          <Route path="book" element={<BusBookPage />} />
           <Route path="seats" element={<SeatsPage />} />
           <Route path="boarding" element={<BoardingPage />} />
           <Route path="passenger" element={<PassengerPage />} />

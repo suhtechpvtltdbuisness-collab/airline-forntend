@@ -1,10 +1,17 @@
+import { useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import { useBooking } from '../../context/BookingContext'
 import { plans } from '../../data/services'
+import LiveRecharge from './LiveRecharge'
 import RechargeLayout from './RechargeLayout'
 
 export default function PlansPage() {
+  const operator = useSearchParams()[0].get('operator')
+  return operator ? <LiveRecharge operatorId={operator} /> : <SamplePlans />
+}
+
+function SamplePlans() {
   const { mobile } = useBooking()
   return (
     <RechargeLayout title="Find your recharge plan" subtitle={`${mobile.operator} · ${mobile.number} · ${mobile.circle}`}>
