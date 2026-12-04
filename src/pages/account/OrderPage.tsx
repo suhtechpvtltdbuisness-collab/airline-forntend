@@ -57,10 +57,14 @@ export default function OrderPage() {
           {order.status === 'PENDING_PAYMENT' && (
             <Card title="Apply a coupon">
               <p className="mb-4 text-xs text-muted">Online payment is not connected yet.</p>
-              <form onSubmit={applyOffer} className="space-y-4">
-                <Field label="Offer code" name="code" required />
-                <Button type="submit" disabled={busy}>Apply Coupon</Button>
-              </form>
+              {order.offerCode ? (
+                <p className="text-sm font-semibold text-brand">{order.offerCode} is applied to this order.</p>
+              ) : (
+                <form onSubmit={applyOffer} className="space-y-4">
+                  <Field label="Offer code" name="code" required />
+                  <Button type="submit" disabled={busy}>Apply Coupon</Button>
+                </form>
+              )}
             </Card>
           )}
           {journey && order.status !== 'CANCELLED' && (

@@ -10,6 +10,9 @@ export interface Order extends Priced {
   refundStatus?: string | null
   providerReference?: string | null
   totalPaise?: number
+  payablePaise?: number
+  discountPaise?: number
+  offerCode?: string | null
   title?: string
   createdAt?: string
 }
@@ -21,8 +24,14 @@ export const orderTitle = (order: Order) => order.title ?? names[order.type ?? '
 export const orderStatus = (order: Order) => words(order.status)
 export const orderRefund = (order: Order) => (order.refundStatus && order.refundStatus !== 'NONE' ? words(order.refundStatus) : '')
 export const orderAmount = (order: Order) => {
-  const amount = order.totalPaise !== undefined ? order.totalPaise / 100 : rupees(order)
+  const paise = order.payablePaise ?? order.totalPaise
+  const amount = paise !== undefined ? paise / 100 : rupees(order)
   return amount === undefined ? '' : inr(amount)
 }
+/** Fare before and after the coupon; null when nothing was discounted. `amountPaise` is the pre-discount fare. */
+export const orderDiscount = ({ amountPaise, discountPaise, offerCode }: Order) =>
+  amountPaise !== undefined && discountPaise
+    ? { fare: inr(amountPaise / 100), discount: inr(discountPaise / 100), code: offerCode }
+    : null
 export const orderDate = (order: Order) => (order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '')
 export const orderPath = (order: Order) => `/account/orders/${encodeURIComponent(order.id)}`
