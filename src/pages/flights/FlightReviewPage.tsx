@@ -20,7 +20,7 @@ export default function FlightReviewPage() {
       <FlightCard price={total} />
       <Card title="Traveller & contact">
         <p className="mb-4 leading-[1.375rem] break-words">
-          {traveller.name} · {traveller.type} · {traveller.gender}<br />{traveller.dob}<br />{traveller.email} · {traveller.mobile}
+          {traveller.name} · {traveller.type} · {traveller.gender}<br />{new Date(traveller.dob).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}<br />{traveller.email} · {traveller.mobile}
         </p>
         <Button variant="outline" to="/flights/travellers">Edit Traveller Details</Button>
       </Card>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import { adminClient, errorText, query, type Page } from '../../lib/api'
 import { cn } from '../../utils/format'
+import { restrict } from '../../utils/input'
 
 export const fmtDate = (value?: unknown) => (typeof value === 'string' && value ? new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—')
 
@@ -27,7 +28,7 @@ export function Input({ label, className, ...props }: { label: string } & InputH
   return (
     <label className={cn('block text-sm font-medium text-navy', className)}>
       {label}
-      <input className="mt-1 block h-10 w-full rounded-lg border border-line bg-white px-3 text-sm font-normal text-ink outline-none focus:border-navy" {...props} />
+      <input className="mt-1 block h-10 w-full rounded-lg border border-line bg-white px-3 text-sm font-normal text-ink outline-none focus:border-navy" {...(props.name === 'name' ? props : restrict(props))} />
     </label>
   )
 }

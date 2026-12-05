@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, ChevronDown, IndianRupee, LayoutGrid, MapPin, Smartphone, Users } from 'lucide-react'
+import { Armchair, Building2, CalendarDays, Check, ChevronDown, IndianRupee, LayoutGrid, MapPin, Smartphone, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../utils/format'
 import type { FieldIcon, SearchField } from './searchConfig'
@@ -28,7 +28,8 @@ const shortDate = (value: string) => new Date(`${value}T00:00`).toLocaleDateStri
 const classes = ['Economy', 'Premium Economy', 'Business', 'First Class']
 const groups = [['adults', 'Adults', 1], ['children', 'Children', 0], ['infants', 'Infants', 0]] as const
 
-function People({ label, values, set }: { label: string; values: Values; set: (name: string, value: string) => void }) {
+/** Popup state that closes on an outside click or Escape. */
+function usePopup() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -42,15 +43,51 @@ function People({ label, values, set }: { label: string; values: Values; set: (n
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close) }
   }, [open])
 
+  return { open, setOpen, ref }
+}
+
+const className = (value: string) => (value === 'First Class' ? value : `${value} Class`).replace('Premium Economy Class', 'Premium Economy')
+
+function CabinClass({ label, value = classes[0], onChange }: { label: string; value?: string; onChange: (value: string) => void }) {
+  const { open, setOpen, ref } = usePopup()
+
+  return (
+    <div ref={ref} className="relative min-w-0">
+      <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(box, 'w-full cursor-pointer')}>
+        <span className="min-w-0 flex-1 text-left">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-[#2f55d4]"><Armchair aria-hidden className="size-4 shrink-0 text-navy" /> <span className="truncate">{label}</span></span>
+          <span className="block truncate text-[0.9375rem] font-semibold">{className(value)}</span>
+        </span>
+        {chevron}
+      </button>
+      {open && (
+        <ul role="listbox" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-full min-w-52 rounded-2xl border border-[#dfe6f5] bg-white p-1.5 text-[0.9375rem] font-medium text-navy shadow-xl">
+          {classes.map((name) => (
+            <li key={name} role="option" aria-selected={name === value}>
+              <button type="button" onClick={() => { onChange(name); setOpen(false) }} className={cn('flex h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left', name === value ? 'bg-[#dfe8ff] text-[#1f45c4]' : 'hover:bg-[#f4f7ff]')}>
+                {className(name)}
+                {name === value && <Check aria-hidden className="size-5 shrink-0" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function People({ label, values, set }: { label: string; values: Values; set: (name: string, value: string) => void }) {
+  const { open, setOpen, ref } = usePopup()
+
   const count = (name: string, min: number) => Number(values[name] ?? min)
   const total = groups.reduce((sum, [name, , min]) => sum + count(name, min), 0)
-  const chosen = values.adults || values.children || values.infants || values.cabin
+  const chosen = values.adults || values.children || values.infants
 
   return (
     <div ref={ref} className="relative min-w-0">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(box, 'w-full cursor-pointer')}>
         {icon('people')}
-        <span className={cn(text, chosen ? 'text-ink' : 'text-[#2b3b66]')}>{chosen ? `${total} · ${values.cabin ?? classes[0]}` : label}</span>
+        <span className={cn(text, chosen ? 'text-ink' : 'text-[#2b3b66]')}>{chosen ? `${total} ${total === 1 ? 'Passenger' : 'Passengers'}` : label}</span>
         {chevron}
       </button>
       {open && (
@@ -66,9 +103,6 @@ function People({ label, values, set }: { label: string; values: Values; set: (n
               </span>
             </div>
           ))}
-          <select aria-label="Travel class" value={values.cabin ?? classes[0]} onChange={(event) => set('cabin', event.target.value)} className="h-10 w-full rounded-lg border border-line bg-white px-2">
-            {classes.map((name) => <option key={name}>{name}</option>)}
-          </select>
           <button type="button" onClick={() => setOpen(false)} className="h-10 w-full rounded-lg bg-brand text-white">Done</button>
         </div>
       )}
@@ -86,6 +120,7 @@ export default function SearchFields({ fields, values, set }: Props) {
         const value = values[name] ?? ''
         const shared = { name, value, required: !field.optional, 'aria-label': label }
         if (field.type === 'people') return <People key={name} label={label} values={values} set={set} />
+        if (field.type === 'class') return <CabinClass key={name} label={label} value={values[name]} onChange={(next) => set(name, next)} />
         return (
           <label key={name} className={box}>
             {icon(field.icon)}

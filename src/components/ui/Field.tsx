@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import type { InputHTMLAttributes, Ref } from 'react'
 import { cn } from '../../utils/format'
+import { restrict } from '../../utils/input'
 
 type Props = InputHTMLAttributes<HTMLInputElement> & { label: string; options?: string[]; ref?: Ref<HTMLInputElement> }
 
@@ -19,7 +20,7 @@ export default function Field({ label, options, className, ...props }: Props) {
           <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-navy" />
         </>
       ) : (
-        <input className={cn(control, 'w-full')} {...props} />
+        <input className={cn(control, 'w-full')} {...restrict(props)} />
       )}
     </label>
   )

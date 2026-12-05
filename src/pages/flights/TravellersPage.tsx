@@ -23,7 +23,7 @@ export default function TravellersPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name" name="name" defaultValue={traveller.name} required />
             <Field label="Gender" name="gender" defaultValue={traveller.gender} options={['Male', 'Female', 'Other']} />
-            <Field label="Date of birth" name="dob" defaultValue={traveller.dob} required />
+            <Field label="Date of birth" name="dob" type="date" max={new Date().toLocaleDateString('en-CA')} defaultValue={traveller.dob} required />
             <Field label="Traveller type" name="type" defaultValue={traveller.type} options={['Adult', 'Child', 'Infant']} />
           </div>
           <p className="mt-4 text-xs text-muted">Children: 2–11 years · Infants: under 2 years.</p>

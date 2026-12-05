@@ -4,9 +4,10 @@ import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Field from '../../components/ui/Field'
 import LiveStatus from '../../components/ui/LiveStatus'
+import PaymentMethods from '../../components/ui/PaymentMethods'
 import { customerClient, errorText } from '../../lib/api'
 import { rupees, type Priced } from '../../lib/live'
-import type { Order } from '../../lib/orders'
+import { orderAmount, type Order } from '../../lib/orders'
 import { useApi } from '../../lib/useApi'
 import { inr } from '../../utils/format'
 import AccountLayout from './AccountLayout'
@@ -56,7 +57,6 @@ export default function OrderPage() {
           <OrderCard order={order}><Button variant="outline" onClick={() => window.print()}>Download Ticket / Receipt</Button></OrderCard>
           {order.status === 'PENDING_PAYMENT' && (
             <Card title="Apply a coupon">
-              <p className="mb-4 text-xs text-muted">Online payment is not connected yet.</p>
               {order.offerCode ? (
                 <p className="text-sm font-semibold text-brand">{order.offerCode} is applied to this order.</p>
               ) : (
@@ -67,6 +67,7 @@ export default function OrderPage() {
               )}
             </Card>
           )}
+          {order.status === 'PENDING_PAYMENT' && <PaymentMethods amount={orderAmount(order)} />}
           {journey && order.status !== 'CANCELLED' && (
             <Card title="Cancellation">
               {charge ? (

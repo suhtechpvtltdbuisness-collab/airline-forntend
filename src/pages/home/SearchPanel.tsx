@@ -79,7 +79,7 @@ export default function SearchPanel() {
           <TripToggle roundTrip={roundTrip} onChange={(value) => update({ roundTrip: value })} />
         )}
       </div>
-      <div key={`${tab}-${roundTrip}`} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(var(--fields),minmax(0,1fr))_auto]" style={{ '--fields': fields.length } as CSSProperties}>
+      <div key={`${tab}-${roundTrip}`} className={cn('grid gap-3 sm:grid-cols-2', fields.length > 5 ? 'lg:grid-cols-4' : 'lg:grid-cols-[repeat(var(--fields),minmax(0,1fr))_auto]')} style={{ '--fields': fields.length } as CSSProperties}>
         <SearchFields fields={fields} values={values} set={set} />
         <button type="submit" className="flex h-14 items-center justify-center gap-3 rounded-2xl bg-gradient-to-b from-[#ffd75e] to-[#f7b61c] px-5 text-base font-bold whitespace-nowrap text-navy shadow-[0_0.375rem_1rem_rgb(247_182_28/0.45),inset_0_1px_0_#fff] transition hover:brightness-95 active:translate-y-0.5 sm:col-span-2 lg:col-span-1">
           {tab === 'flights' && <Plane className="size-6 fill-navy" />} {submitLabels[tab]} <ArrowRight className="size-5" />

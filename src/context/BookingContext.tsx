@@ -1,11 +1,11 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Passenger, Traveller } from '../types/booking'
 
-const contact = { email: 'aarav.sharma@example.com', mobile: '+91 98765 43210' }
+const contact = { email: 'aarav.sharma@example.com', mobile: '9876543210' }
 
 const initial = {
   roundTrip: false,
-  traveller: { name: 'Aarav Sharma', gender: 'Male', dob: '15 August 1994', type: 'Adult', ...contact } as Traveller,
+  traveller: { name: 'Aarav Sharma', gender: 'Male', dob: '1994-08-15', type: 'Adult', ...contact } as Traveller,
   passenger: { name: 'Aarav Sharma', age: '32', gender: 'Male', ...contact } as Passenger,
   seat: 'L7' as string | null,
   boarding: 0,

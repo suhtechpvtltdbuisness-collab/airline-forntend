@@ -17,6 +17,7 @@ export type SearchField = { name: string; label: string; icon: FieldIcon; option
   | { type: 'select'; options: Option[] }
   | { type: 'date'; after?: string }
   | { type: 'people' }
+  | { type: 'class' }
   | { type: 'text'; pattern: string; hint: string; numeric?: boolean }
 )
 
@@ -41,7 +42,9 @@ export const searchFields = (tab: Tab, roundTrip: boolean, lists: Lists): Search
     place('to', 'To City', lists.airports),
     { name: 'date', label: 'Departure', icon: 'calendar', type: 'date' },
     ...(roundTrip ? [{ name: 'return', label: 'Return', icon: 'calendar', type: 'date', after: 'date' } as const] : []),
-    { name: 'people', label: 'Passengers & Class', icon: 'people', type: 'people' },
+    { name: 'people', label: 'Passengers', icon: 'people', type: 'people' },
+    { name: 'cabin', label: roundTrip ? 'Departure Class' : 'Class', icon: 'people', type: 'class' },
+    ...(roundTrip ? [{ name: 'returnCabin', label: 'Return Class', icon: 'people', type: 'class' } as const] : []),
   ]
   if (tab === 'buses') return [
     place('from', 'From City', lists.cities),
