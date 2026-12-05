@@ -5,9 +5,12 @@ const contact = { email: 'aarav.sharma@example.com', mobile: '9876543210' }
 
 const initial = {
   roundTrip: false,
+  cabin: 'Economy',
+  returnCabin: 'Economy',
   traveller: { name: 'Aarav Sharma', gender: 'Male', dob: '1994-08-15', type: 'Adult', ...contact } as Traveller,
   passenger: { name: 'Aarav Sharma', age: '32', gender: 'Male', ...contact } as Passenger,
   seat: 'L7' as string | null,
+  flightSeats: { out: [] as string[], back: [] as string[] },
   boarding: 0,
   dropping: 0,
   mobile: { number: '98765 43210', operator: 'Jio', circle: 'Delhi NCR' },

@@ -1,5 +1,6 @@
 import { Armchair, Building2, CalendarDays, Check, ChevronDown, IndianRupee, LayoutGrid, MapPin, Smartphone, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { cabinClasses, cabinLabel } from '../../lib/cabin'
 import { cn } from '../../utils/format'
 import type { FieldIcon, SearchField } from './searchConfig'
 
@@ -25,7 +26,6 @@ const cover = 'absolute inset-0 size-full cursor-pointer opacity-0'
 export const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 const shortDate = (value: string) => new Date(`${value}T00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 
-const classes = ['Economy', 'Premium Economy', 'Business', 'First Class']
 const groups = [['adults', 'Adults', 1], ['children', 'Children', 0], ['infants', 'Infants', 0]] as const
 
 /** Popup state that closes on an outside click or Escape. */
@@ -46,9 +46,7 @@ function usePopup() {
   return { open, setOpen, ref }
 }
 
-const className = (value: string) => (value === 'First Class' ? value : `${value} Class`).replace('Premium Economy Class', 'Premium Economy')
-
-function CabinClass({ label, value = classes[0], onChange }: { label: string; value?: string; onChange: (value: string) => void }) {
+function CabinClass({ label, value = cabinClasses[0], onChange }: { label: string; value?: string; onChange: (value: string) => void }) {
   const { open, setOpen, ref } = usePopup()
 
   return (
@@ -56,16 +54,16 @@ function CabinClass({ label, value = classes[0], onChange }: { label: string; va
       <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)} className={cn(box, 'w-full cursor-pointer')}>
         <span className="min-w-0 flex-1 text-left">
           <span className="flex items-center gap-1.5 text-xs font-medium text-[#2f55d4]"><Armchair aria-hidden className="size-4 shrink-0 text-navy" /> <span className="truncate">{label}</span></span>
-          <span className="block truncate text-[0.9375rem] font-semibold">{className(value)}</span>
+          <span className="block truncate text-[0.9375rem] font-semibold">{cabinLabel(value)}</span>
         </span>
         {chevron}
       </button>
       {open && (
         <ul role="listbox" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-full min-w-52 rounded-2xl border border-[#dfe6f5] bg-white p-1.5 text-[0.9375rem] font-medium text-navy shadow-xl">
-          {classes.map((name) => (
+          {cabinClasses.map((name) => (
             <li key={name} role="option" aria-selected={name === value}>
               <button type="button" onClick={() => { onChange(name); setOpen(false) }} className={cn('flex h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left', name === value ? 'bg-[#dfe8ff] text-[#1f45c4]' : 'hover:bg-[#f4f7ff]')}>
-                {className(name)}
+                {cabinLabel(name)}
                 {name === value && <Check aria-hidden className="size-5 shrink-0" />}
               </button>
             </li>

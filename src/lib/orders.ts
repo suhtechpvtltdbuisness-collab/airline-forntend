@@ -14,6 +14,7 @@ export interface Order extends Priced {
   discountPaise?: number
   offerCode?: string | null
   title?: string
+  cabinClass?: string
   createdAt?: string
 }
 

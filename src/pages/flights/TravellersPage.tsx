@@ -13,7 +13,7 @@ export default function TravellersPage() {
   const navigate = useNavigate()
   const submit = (event: FormEvent<HTMLFormElement>) => {
     update({ traveller: formValues<Traveller>(event) })
-    navigate('/flights/review')
+    navigate('/flights/seats')
   }
 
   return (
@@ -34,7 +34,7 @@ export default function TravellersPage() {
             <Field label="Mobile number" name="mobile" type="tel" defaultValue={traveller.mobile} required />
           </div>
           <p className="my-4 text-xs text-muted">Your ticket and booking updates will be sent here.</p>
-          <Button type="submit">Continue to Review</Button>
+          <Button type="submit">Continue to Seat Selection</Button>
         </Card>
       </form>
     </FlightLayout>

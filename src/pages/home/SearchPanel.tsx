@@ -10,16 +10,18 @@ import TripToggle from './TripToggle'
 
 export default function SearchPanel() {
   const [params, setParams] = useSearchParams()
-  const { roundTrip, update } = useBooking()
+  const { roundTrip, cabin, returnCabin, update } = useBooking()
   const navigate = useNavigate()
   const tab = tabs.find((t) => t.id === params.get('tab'))?.id ?? 'flights'
 
   // Each tab keeps its own entries.
   const [entries, setEntries] = useState<Record<Tab, Values>>({ flights: {}, buses: {}, recharge: {} })
   const [error, setError] = useState('')
-  const values = entries[tab]
+  // Cabin classes live in the booking context, so the later booking steps can show them.
+  const values: Values = tab === 'flights' ? { ...entries[tab], cabin, returnCabin } : entries[tab]
   const set = (name: string, value: string) => {
     setError('')
+    if (name === 'cabin' || name === 'returnCabin') return update({ [name]: value })
     setEntries((all) => {
       const next = { ...all[tab], [name]: value }
       // A return date earlier than the departure no longer makes sense.
@@ -48,7 +50,8 @@ export default function SearchPanel() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (values.from && values.from === values.to) return setError('From and To city must be different.')
-    const search = new URLSearchParams(Object.entries(values).filter(([, value]) => value))
+    const search = new URLSearchParams(// Only visible fields are sent, so a one-way search drops an earlier return date and class.
+    Object.entries(values).filter(([name, value]) => value && (['adults', 'children', 'infants'].includes(name) || fields.some((field) => field.name === name))))
     const path = tab !== 'recharge' ? `/${tab}/results` : values.category === 'mobile' ? '/recharge/mobile/details' : `/recharge/${values.category}`
     navigate(`${path}?${search}`)
   }

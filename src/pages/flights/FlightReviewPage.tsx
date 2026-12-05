@@ -11,7 +11,7 @@ import { useTrip } from './useTrip'
 
 export default function FlightReviewPage() {
   const { traveller } = useBooking()
-  const { total } = useTrip()
+  const { total, seats } = useTrip()
   const [agreed, setAgreed] = useState(true)
   const navigate = useNavigate()
 
@@ -23,6 +23,10 @@ export default function FlightReviewPage() {
           {traveller.name} · {traveller.type} · {traveller.gender}<br />{new Date(traveller.dob).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}<br />{traveller.email} · {traveller.mobile}
         </p>
         <Button variant="outline" to="/flights/travellers">Edit Traveller Details</Button>
+      </Card>
+      <Card title="Seat">
+        <p className="mb-4">{seats.length ? `Selected: ${seats.join(', ')}` : 'No seat selected. The airline will assign one.'}</p>
+        <Button variant="outline" to="/flights/seats">{seats.length ? 'Change Seat' : 'Choose Seat'}</Button>
       </Card>
       <Card title="Apply an offer">
         <Field label="Promo code" placeholder="Enter code" />

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import Card from '../../components/ui/Card'
 import { flights } from '../../data/flights'
+import { cabinLabel } from '../../lib/cabin'
 import type { Flight } from '../../types/booking'
 import { inr } from '../../utils/format'
+import { useTrip } from './useTrip'
 
 interface Props {
   flight?: Flight
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export default function FlightCard({ flight = flights[0], price = flight.price, children }: Props) {
+  const { cabin } = useTrip()
   const stop = (time: string, place: string) => <p className="text-xl/7 font-semibold text-navy">{time}<br />{place}</p>
   return (
     <Card lift title={`${flight.airline} · ${flight.code}`}>
@@ -21,7 +24,7 @@ export default function FlightCard({ flight = flights[0], price = flight.price, 
         </p>
         {stop(flight.arrive, 'BOM · Mumbai')}
       </div>
-      <p className="mt-4 text-xs text-muted">Cabin bag 7kg · Check-in bag 15kg · Economy</p>
+      <p className="mt-4 text-xs text-muted">Cabin bag 7kg · Check-in bag 15kg · {cabinLabel(cabin)}</p>
       <p className="mt-4 text-xl font-semibold text-brand">{inr(price)} / adult · 6 seats left</p>
       {children}
     </Card>

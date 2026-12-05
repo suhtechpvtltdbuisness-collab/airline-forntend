@@ -5,15 +5,15 @@ import FlightLayout from './FlightLayout'
 import { useTrip } from './useTrip'
 
 export default function FlightDetailsPage() {
-  const { total } = useTrip()
+  const { fareTotal, cabins } = useTrip()
   return (
     <FlightLayout title="Your flight, in detail" subtitle="Review your flight and fare conditions before continuing.">
-      <FlightCard price={total} />
+      <FlightCard price={fareTotal} />
       <Card title="Baggage allowance">
         <p className="leading-[1.375rem]">Cabin baggage&nbsp; 7 kg / adult<br />Check-in baggage&nbsp; 15 kg / adult</p>
       </Card>
       <Card title="Fare details & cancellation">
-        <p className="leading-[1.375rem]">Economy · Standard fare<br />Seat selection and meals may cost extra.</p>
+        <p className="leading-[1.375rem]">{cabins} · Standard fare<br />Seat selection and meals may cost extra.</p>
         <p className="my-4 leading-[1.375rem] text-muted">
           Cancellation: airline charges apply. The exact refundable amount is shown before you confirm cancellation. No-show and change fees follow the airline’s fare rules.
         </p>

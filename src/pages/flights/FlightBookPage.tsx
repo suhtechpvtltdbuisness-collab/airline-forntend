@@ -8,6 +8,7 @@ import Travellers from '../../components/ui/Travellers'
 import { useAuth } from '../../context/AuthContext'
 import { customerClient, errorText } from '../../lib/api'
 import { readContact, readTravellers } from '../../lib/booking'
+import { cabinApi, cabinNotice, readTripCabins } from '../../lib/cabin'
 import { rupees, type Priced } from '../../lib/live'
 import { useApi } from '../../lib/useApi'
 import { inr } from '../../utils/format'
@@ -38,9 +39,16 @@ export default function FlightBookPage() {
 
   return (
     <PageLayout title="Book your flight" subtitle="Enter names exactly as they appear on government-issued ID." crumbs={[{ label: 'Home', to: '/' }, { label: 'Flights', to: '/flights' }, { label: 'Book' }]}>
-      <Card title="Fare">
+      <Card title="Fare summary">
         <LiveStatus loading={!fare && !error} error={error} />
         {fare && rupees(fare) !== undefined && <p className="text-xl font-semibold text-brand">{inr(rupees(fare)!)}</p>}
+        <p className="mt-3 text-sm font-semibold text-navy">{readTripCabins(params).summary}</p>
+        {!cabinApi && <p className="mt-2 text-xs text-muted">{cabinNotice}</p>}
+      </Card>
+      <Card title="Seat preference">
+        <p className="mb-2 font-semibold text-navy">{params.get('seats')?.replaceAll(',', ', ') || 'No seat chosen'}</p>
+        <p className="mb-4 text-xs text-muted">Seats are not reserved with this booking.</p>
+        <Button variant="outline" to={`/flights/seats?${params}`}>Change Seat</Button>
       </Card>
       <form onSubmit={book} className="space-y-4">
         <Travellers count={count} />

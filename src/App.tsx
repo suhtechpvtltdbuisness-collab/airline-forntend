@@ -15,6 +15,7 @@ import FlightPaymentPage from './pages/flights/FlightPaymentPage'
 import FlightResultsPage from './pages/flights/FlightResultsPage'
 import FlightReviewPage from './pages/flights/FlightReviewPage'
 import FlightSearchPage from './pages/flights/FlightSearchPage'
+import FlightSeatsPage from './pages/flights/FlightSeatsPage'
 import FlightTicketPage from './pages/flights/FlightTicketPage'
 import TravellersPage from './pages/flights/TravellersPage'
 import HomePage from './pages/home/HomePage'
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="book" element={<FlightBookPage />} />
           <Route path="details" element={<FlightDetailsPage />} />
           <Route path="travellers" element={<TravellersPage />} />
+          <Route path="seats" element={<FlightSeatsPage />} />
           <Route path="review" element={<FlightReviewPage />} />
           <Route path="payment" element={<FlightPaymentPage />} />
           <Route path="ticket" element={<FlightTicketPage />} />

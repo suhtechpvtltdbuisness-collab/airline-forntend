@@ -6,7 +6,9 @@ export const flights: Flight[] = [
   { id: 'QP1120', airline: 'Akasa Air', code: 'QP 1120', depart: '18:10', arrive: '20:25', price: 5650, minutes: 135 },
 ]
 
-export const flightSteps = ['1  Search', '2  Flight', '3  Travellers', '4  Review', '5  Payment', '6  Ticket'].map((s) => s.replace('  ', '  '))
+export const flightSteps = ['1  Search', '2  Flight', '3  Travellers', '4  Seat', '5  Review', '6  Payment', '7  Ticket'].map((s) => s.replace('  ', '  '))
+
+export const seatPrice = 300
 
 export const tripDetails = {
   oneWay: { label: 'One way', total: 5420, bookingId: 'T2P-FL-261205', pnr: 'Q7LM2K', fare: [4499, 621, 300] },
