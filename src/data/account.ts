@@ -8,7 +8,7 @@ export const transactions = [
   { title: 'Flight booking · ₹5,420', ref: 'T2P-FL-261205', status: 'Success', to: '/account/bookings/flight' },
   { title: 'Bus booking · ₹944', ref: 'T2P-BS-261205', status: 'Success', to: '/buses/ticket' },
   { title: 'Mobile recharge · ₹299', ref: 'T2P-RC-261130', status: 'Success', to: '/recharge/mobile/success' },
-  { title: 'Electricity bill · ₹1,840', ref: 'T2P-EB-261130', status: 'Success', to: '/recharge/electricity/paid' },
+  { title: 'Electricity bill · ₹1,840', ref: 'T2P-EB-261130', status: 'Success', to: '/account/payments' },
   { title: 'Mobile recharge · ₹299', ref: 'T2P-RC-261130-P', status: 'Pending', to: '/recharge/mobile/pending' },
   { title: 'Mobile recharge · ₹299', ref: 'T2P-RC-261130-F', status: 'Failed', to: '/recharge/mobile/failed' },
 ] as const

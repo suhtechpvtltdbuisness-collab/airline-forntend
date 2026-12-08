@@ -1,0 +1,210 @@
+import { useState, type FormEvent } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Field from '../../components/ui/Field'
+import LiveStatus from '../../components/ui/LiveStatus'
+import { useAuth } from '../../context/AuthContext'
+import { customerClient, errorText } from '../../lib/api'
+import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDetail, type Plan } from '../../lib/bills'
+import { useApi } from '../../lib/useApi'
+import BillLayout from './BillLayout'
+import Rows from './Rows'
+import Select from './Select'
+
+const post = <T,>(path: string, body: unknown = {}) => customerClient.call<T>(path, { method: 'POST', auth: true, body })
+
+export default function PayPage() {
+  const { service = '', billerId = '' } = useParams()
+  const path = `/b2c/bills/billers/${encodeURIComponent(billerId)}`
+  const { data: biller, error } = useApi<BillerDetail>(path)
+  const crumbs = [{ label: biller?.categoryName ?? 'Billers', to: `/recharge/${service}` }]
+
+  return (
+    <BillLayout title={biller?.name ?? 'Pay your bill'} subtitle="Enter the details exactly as printed on your bill." crumbs={crumbs}>
+      {!biller && <LiveStatus loading={!error} error={error} />}
+      {biller && <PayForm key={biller.id} biller={biller} path={path} />}
+    </BillLayout>
+  )
+}
+
+function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
+  const { status, user } = useAuth()
+  const navigate = useNavigate()
+  const prefill = useSearchParams()[0].get('number') ?? ''
+  const plans = useApi<Plan[]>(`${path}/plans`).data
+  const [values, setValues] = useState<Record<string, string>>(() => (biller.inputs.length === 1 ? { [biller.inputs[0].name]: prefill } : {}))
+  const [mobile, setMobile] = useState('')
+  const [bill, setBill] = useState<Bill | null>(null)
+  const [validationId, setValidationId] = useState('')
+  const [order, setOrder] = useState<BillOrder | null>(null)
+  const [options, setOptions] = useState<string[]>([])
+  const [amount, setAmount] = useState('')
+  const [planId, setPlanId] = useState('')
+  const [mode, setMode] = useState(biller.paymentModes[0]?.name ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const canFetch = biller.fetchRequirement !== 'NOT_SUPPORTED'
+  const mustValidate = biller.validationRequirement === 'MANDATORY' && !canFetch
+  // Direct payment: the details step is done once nothing else must be checked.
+  const direct = !canFetch && biller.quickPay
+  const params = biller.inputs.flatMap(({ name }) => (values[name]?.trim() ? [{ name, value: values[name].trim() }] : []))
+  const number = mobile || user?.mobile?.slice(-10) || ''
+
+  // Any change to the details throws away what was fetched or validated for the old ones.
+  const reset = () => { setBill(null); setValidationId(''); setOrder(null); setOptions([]); setAmount(''); setError('') }
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true)
+    setError('')
+    try { await action() } catch (failure) { setError(errorText(failure)) } finally { setBusy(false) }
+  }
+
+  const check = (event: FormEvent) => {
+    event.preventDefault()
+    reset()
+    const body = { billerId: biller.id, params, ...(number && { mobile: number }) }
+    run(async () => {
+      if (canFetch) setBill(await post<Bill>('/b2c/bills/fetch', body))
+      else setValidationId((await post<{ validationId: string }>('/b2c/bills/validate', body)).validationId)
+    })
+  }
+
+  // What the chosen amount options add up to. The server works it out again.
+  const replaced = bill?.amountOptions.find((o) => o.kind === 'REPLACE' && options.includes(o.name))
+  const added = bill?.amountOptions.filter((o) => o.kind === 'ADD' && options.includes(o.name)).reduce((sum, o) => sum + o.amountPaise, 0) ?? 0
+  const billed = bill ? (replaced?.amountPaise ?? bill.amountPaise) + added : 0
+  const plan = plans?.find((p) => p.id === planId)
+  const payAmount = bill ? (amount ? toPaise(amount) : billed) : plan?.amountPaise ?? toPaise(amount)
+  const otherAllowed = Boolean(bill && ['ANY', 'EXACT_AND_ABOVE', 'EXACT_AND_BELOW'].includes(biller.exactness ?? ''))
+
+  const toggle = (option: Bill['amountOptions'][number]) => setOptions((chosen) => {
+    if (chosen.includes(option.name)) return chosen.filter((name) => name !== option.name)
+    const rivals = option.kind === 'REPLACE' ? bill!.amountOptions.filter((o) => o.kind === 'REPLACE').map((o) => o.name) : []
+    return [...chosen.filter((name) => !rivals.includes(name)), option.name]
+  })
+
+  const create = (event: FormEvent) => {
+    event.preventDefault()
+    const body = bill
+      ? { quoteId: bill.quoteId, paymentMode: mode, ...(options.length && { amountOptions: options }), ...(amount && { amountPaise: toPaise(amount) }) }
+      : {
+          ...(validationId ? { validationId } : { billerId: biller.id, params }),
+          ...(number && { mobile: number }),
+          paymentMode: mode,
+          ...(biller.hasPlans ? { planId } : { amountPaise: toPaise(amount) }),
+        }
+    run(async () => setOrder(await post<BillOrder>('/b2c/bills/orders', body)))
+  }
+
+  const pay = () => run(async () => {
+    const paid = await post<BillOrder>(`/b2c/orders/${order!.id}/test-confirm`)
+    navigate(receiptPath(paid.id), { state: { justPaid: true } })
+  })
+
+  if (order) {
+    return (
+      <Card title="Confirm and pay">
+        <Rows rows={[
+          ['Biller', order.details.biller],
+          ['Customer number', order.details.consumerNumber],
+          ['Bill amount', money(order.details.payAmountPaise)],
+          ['Customer convenience fee', money(order.details.convenienceFeePaise)],
+          ...(order.discountPaise ? [['Discount', `−${money(order.discountPaise)}`] as [string, string]] : []),
+          ['Total amount', money(order.payablePaise)],
+          ['Payment mode', order.details.paymentMode],
+        ]} />
+        <LiveStatus error={error} />
+        <Button disabled={busy} onClick={pay}>Pay {money(order.payablePaise)}</Button>
+        <p className="mt-3 text-xs font-medium text-brand">Test payment: no payment gateway is connected and no money is charged.</p>
+      </Card>
+    )
+  }
+
+  const readyToPay = bill || validationId || (direct && !mustValidate)
+
+  return (
+    <>
+      <Card title="Consumer details">
+        <form onSubmit={direct && !mustValidate ? create : check} id="details" className="space-y-4">
+          {biller.inputs.map((input) => input.options.length ? (
+            <Select key={input.name} label={input.name} required={!input.optional} value={values[input.name] ?? ''} onChange={(event) => { reset(); setValues({ ...values, [input.name]: event.target.value }) }}>
+              <option value="">Select</option>
+              {input.options.map((option) => <option key={option}>{option}</option>)}
+            </Select>
+          ) : (
+            <Field key={input.name} label={input.name} required={!input.optional} minLength={input.minLength || undefined} maxLength={input.maxLength}
+              inputMode={input.type === 'NUMERIC' ? 'numeric' : undefined} value={values[input.name] ?? ''} onChange={(event) => { reset(); setValues({ ...values, [input.name]: event.target.value }) }} />
+          ))}
+          <Field label="Customer mobile number" type="tel" required value={number} onChange={(event) => { reset(); setMobile(event.target.value) }} />
+          {status !== 'authed' && <Button to="/login">Sign in to continue</Button>}
+          {status === 'authed' && !(direct && !mustValidate) && (
+            <Button type="submit" disabled={busy}>{canFetch ? 'Fetch Bill' : 'Verify Details'}</Button>
+          )}
+        </form>
+        {!readyToPay && <div className="mt-3"><LiveStatus error={error} /></div>}
+      </Card>
+
+      {bill && (
+        <Card title="Bill details">
+          <Rows rows={[
+            ['Biller name', biller.name],
+            ['Customer name', bill.customerName],
+            ['Customer number', bill.consumerNumber],
+            ['Bill date', bill.billDate],
+            ['Bill period', bill.billPeriod],
+            ['Bill number', bill.billNumber],
+            ['Due date', bill.dueDate],
+            ['Bill amount', money(bill.amountPaise)],
+          ]} />
+          {bill.amountOptions.length > 0 && (
+            <fieldset className="space-y-2">
+              <legend className="mb-2 font-semibold text-navy">Amount options</legend>
+              {bill.amountOptions.map((option) => (
+                <label key={option.name} className="flex items-center gap-3">
+                  <input type="checkbox" checked={options.includes(option.name)} onChange={() => toggle(option)} />
+                  <span>{option.name} · {money(option.amountPaise)}{option.kind === 'ADD' ? ' (added)' : ''}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </Card>
+      )}
+
+      {readyToPay && status === 'authed' && (
+        <Card title="Payment">
+          <form onSubmit={(event) => {
+            const details = document.getElementById('details') as HTMLFormElement
+            event.preventDefault()
+            if (details.reportValidity()) create(event)
+          }} className="space-y-4">
+            {biller.hasPlans && !bill ? (
+              <fieldset className="space-y-2">
+                <legend className="mb-2 font-semibold text-navy">Choose a plan</legend>
+                {plans?.map((item) => (
+                  <label key={item.id} className="flex items-center gap-3">
+                    <input type="radio" name="plan" required checked={planId === item.id} onChange={() => setPlanId(item.id)} />
+                    <span><strong>{money(item.amountPaise)}</strong> · {item.category} · {item.description}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ) : (!bill || otherAllowed) && (
+              <Field label={bill ? 'Pay a different amount (₹, optional)' : 'Amount (₹)'} required={!bill} inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" title="Rupees, for example 250 or 250.50" value={amount} onChange={(event) => setAmount(event.target.value)} />
+            )}
+            <Select label="Payment mode" value={mode} onChange={(event) => setMode(event.target.value)}>
+              {biller.paymentModes.map((item) => <option key={item.name}>{item.name}</option>)}
+            </Select>
+            {payAmount > 0 && (
+              <p className="text-muted">
+                Customer convenience fee {bill ? money(bill.convenienceFeePaise) : 'shown on the next step'}
+                <br /><span className="text-[1.75rem]/9 font-bold text-navy">Total {money(payAmount + (bill?.convenienceFeePaise ?? 0))}</span>
+              </p>
+            )}
+            <LiveStatus error={error} />
+            <Button type="submit" disabled={busy}>Continue to Pay</Button>
+          </form>
+        </Card>
+      )}
+    </>
+  )
+}

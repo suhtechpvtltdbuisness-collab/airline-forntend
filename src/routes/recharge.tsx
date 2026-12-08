@@ -1,11 +1,10 @@
 import { Route } from 'react-router-dom'
-import BillDetailsPage from '../pages/recharge/BillDetailsPage'
-import BillerRoute from '../pages/recharge/BillerRoute'
-import BillPage from '../pages/recharge/BillPage'
-import BillPaidPage from '../pages/recharge/BillPaidPage'
-import BillPaymentPage from '../pages/recharge/BillPaymentPage'
-import BillProviderPage from '../pages/recharge/BillProviderPage'
-import BillReviewPage from '../pages/recharge/BillReviewPage'
+import RequireAuth from '../components/layout/RequireAuth'
+import BillersPage from '../pages/bills/BillersPage'
+import ComplaintsPage from '../pages/bills/ComplaintsPage'
+import PayPage from '../pages/bills/PayPage'
+import ReceiptPage from '../pages/bills/ReceiptPage'
+import TransactionsPage from '../pages/bills/TransactionsPage'
 import HubPage from '../pages/recharge/HubPage'
 import MobileDetailsPage from '../pages/recharge/MobileDetailsPage'
 import MobilePaymentPage from '../pages/recharge/MobilePaymentPage'
@@ -13,11 +12,6 @@ import MobileProviderPage from '../pages/recharge/MobileProviderPage'
 import MobileReviewPage from '../pages/recharge/MobileReviewPage'
 import MobileStatusPage from '../pages/recharge/MobileStatusPage'
 import PlansPage from '../pages/recharge/PlansPage'
-
-const billSteps = [
-  ['', BillProviderPage], ['details', BillDetailsPage], ['bill', BillPage],
-  ['review', BillReviewPage], ['payment', BillPaymentPage], ['paid', BillPaidPage],
-] as const
 
 export const rechargeRoutes = (
   <Route path="recharge">
@@ -32,8 +26,12 @@ export const rechargeRoutes = (
         <Route key={status} path={status} element={<MobileStatusPage status={status} />} />
       ))}
     </Route>
-    {billSteps.map(([step, page]) => (
-      <Route key={step} path={`:service/${step}`} element={<BillerRoute page={page} />} />
-    ))}
+    <Route path="bills" element={<RequireAuth />}>
+      <Route path="receipt/:id" element={<ReceiptPage />} />
+      <Route path="transactions" element={<TransactionsPage />} />
+      <Route path="complaints" element={<ComplaintsPage />} />
+    </Route>
+    <Route path=":service" element={<BillersPage />} />
+    <Route path=":service/:billerId" element={<PayPage />} />
   </Route>
 )

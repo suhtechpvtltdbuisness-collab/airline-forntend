@@ -6,6 +6,7 @@ import Field from '../../components/ui/Field'
 import LiveStatus from '../../components/ui/LiveStatus'
 import PaymentMethods from '../../components/ui/PaymentMethods'
 import { customerClient, errorText } from '../../lib/api'
+import { receiptPath } from '../../lib/bills'
 import { rupees, type Priced } from '../../lib/live'
 import { orderAmount, type Order } from '../../lib/orders'
 import { useApi } from '../../lib/useApi'
@@ -54,7 +55,11 @@ export default function OrderPage() {
       {!order && <LiveStatus loading={!error} error={error} />}
       {order && (
         <>
-          <OrderCard order={order}><Button variant="outline" onClick={() => window.print()}>Download Ticket / Receipt</Button></OrderCard>
+          <OrderCard order={order}>
+            {order.type === 'BILL' && order.status !== 'PENDING_PAYMENT'
+              ? <Button variant="outline" to={receiptPath(order.id)}>View Bill Receipt</Button>
+              : <Button variant="outline" onClick={() => window.print()}>Download Ticket / Receipt</Button>}
+          </OrderCard>
           {order.status === 'PENDING_PAYMENT' && (
             <Card title="Apply a coupon">
               {order.offerCode ? (
