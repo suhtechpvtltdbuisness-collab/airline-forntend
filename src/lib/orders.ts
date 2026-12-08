@@ -16,13 +16,21 @@ export interface Order extends Priced {
   title?: string
   cabinClass?: string
   createdAt?: string
+  expiresAt?: string
+  /** True when the order was made with a test supplier. */
+  isMock?: boolean
+  details?: { category?: string }
 }
 
 const words = (value = '') => value.replaceAll('_', ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())
 const names: Record<string, string> = { FLIGHT: 'Flight booking', BUS: 'Bus booking', RECHARGE: 'Mobile recharge', BILL: 'Bill payment' }
 
-export const orderTitle = (order: Order) => order.title ?? names[order.type ?? ''] ?? 'Order'
-export const orderStatus = (order: Order) => words(order.status)
+export const orderTitle = (order: Order) =>
+  order.title ?? (order.details?.category === 'mobile-prepaid' ? names.RECHARGE : names[order.type ?? '']) ?? 'Order'
+/** An unpaid order whose payment time has run out. The server keeps its status as PENDING_PAYMENT. */
+export const orderExpired = (order: Order) =>
+  order.status === 'PENDING_PAYMENT' && Boolean(order.expiresAt) && new Date(order.expiresAt!) <= new Date()
+export const orderStatus = (order: Order) => (orderExpired(order) ? 'Expired' : words(order.status))
 export const orderRefund = (order: Order) => (order.refundStatus && order.refundStatus !== 'NONE' ? words(order.refundStatus) : '')
 export const orderAmount = (order: Order) => {
   const paise = order.payablePaise ?? order.totalPaise

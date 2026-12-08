@@ -2,3 +2,9 @@ node_modules
 dist
 .env
 .env.local
+
+# Downloaded brand packs; the files the site uses are in src/assets/bbps.
+/B-Mnemonic/
+/Be-Assured/
+/Bharat_Connect_Logo_Files/
+/Bharat Connect MOGO (Sonic Identity)/

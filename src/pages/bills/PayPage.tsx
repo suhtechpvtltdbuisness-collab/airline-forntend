@@ -7,6 +7,7 @@ import LiveStatus from '../../components/ui/LiveStatus'
 import { useAuth } from '../../context/AuthContext'
 import { customerClient, errorText } from '../../lib/api'
 import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDetail, type Plan } from '../../lib/bills'
+import { payWithGateway } from '../../lib/pay'
 import { useApi } from '../../lib/useApi'
 import BillLayout from './BillLayout'
 import Rows from './Rows'
@@ -98,6 +99,8 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
   }
 
   const pay = () => run(async () => {
+    // Goes to CCAvenue when the server has it set up; otherwise the server may allow a test payment.
+    if (await payWithGateway(order!.id)) return
     const paid = await post<BillOrder>(`/b2c/orders/${order!.id}/test-confirm`)
     navigate(receiptPath(paid.id), { state: { justPaid: true } })
   })
@@ -116,7 +119,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
         ]} />
         <LiveStatus error={error} />
         <Button disabled={busy} onClick={pay}>Pay {money(order.payablePaise)}</Button>
-        <p className="mt-3 text-xs font-medium text-brand">Test payment: no payment gateway is connected and no money is charged.</p>
+        {order.isMock && <p className="mt-3 text-xs font-medium text-brand">Test mode: no real bill is paid.</p>}
       </Card>
     )
   }

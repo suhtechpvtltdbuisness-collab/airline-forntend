@@ -25,7 +25,8 @@ export default function ReceiptPage() {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
 
-  const justPaid = Boolean((location.state as { justPaid?: boolean } | null)?.justPaid)
+  // Either a test payment just now, or the return from CCAvenue.
+  const justPaid = Boolean((location.state as { justPaid?: boolean } | null)?.justPaid) || location.search === '?payment=success'
   const success = order?.status === 'CONFIRMED'
   useEffect(() => {
     if (!success || !justPaid) return
@@ -76,6 +77,7 @@ export default function ReceiptPage() {
           {order.isMock && <p className="mb-4 text-xs font-medium text-brand">Test transaction: no bill was paid and no money was charged.</p>}
           <LiveStatus error={failure} />
           <div className="space-y-3">
+            {order.status === 'PENDING_PAYMENT' && <Button to={`/account/orders/${order.id}`}>Complete Payment</Button>}
             {order.status === 'PROCESSING' && <Button disabled={busy} onClick={check}>Check Status</Button>}
             {success && <Button onClick={() => window.print()}>Download Receipt</Button>}
             {order.providerReference && <Button variant="outline" to={`/recharge/bills/complaints?txn=${order.providerReference}`}>Raise a Complaint</Button>}

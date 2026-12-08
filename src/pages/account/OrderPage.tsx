@@ -1,17 +1,17 @@
-import { useState, type FormEvent } from 'react'
-import { useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { useParams, useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
-import Field from '../../components/ui/Field'
 import LiveStatus from '../../components/ui/LiveStatus'
-import PaymentMethods from '../../components/ui/PaymentMethods'
 import { customerClient, errorText } from '../../lib/api'
 import { receiptPath } from '../../lib/bills'
 import { rupees, type Priced } from '../../lib/live'
-import { orderAmount, type Order } from '../../lib/orders'
+import { orderAmount, orderExpired, type Order } from '../../lib/orders'
 import { useApi } from '../../lib/useApi'
 import { inr } from '../../utils/format'
 import AccountLayout from './AccountLayout'
+import CouponPicker from './CouponPicker'
+import PayCard from './PayCard'
 import OrderCard from './OrderCard'
 
 interface Charge extends Priced { refundPaise?: number; chargePaise?: number }
@@ -19,6 +19,8 @@ interface Charge extends Priced { refundPaise?: number; chargePaise?: number }
 export default function OrderPage() {
   const path = `/b2c/orders/${encodeURIComponent(useParams().id ?? '')}`
   const { data: order, error, reload } = useApi<Order>(path, true)
+  // Set when the customer comes back from CCAvenue.
+  const paymentResult = useSearchParams()[0].get('payment')
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState('')
   const [notice, setNotice] = useState('')
@@ -31,15 +33,16 @@ export default function OrderPage() {
     try { await action() } catch (problem) { setFailure(errorText(problem)) } finally { setBusy(false) }
   }
 
-  const applyOffer = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const code = String(new FormData(event.currentTarget).get('code')).trim().toUpperCase()
-    run(async () => {
-      await customerClient.call(`${path}/apply-offer`, { method: 'POST', auth: true, body: { code } })
-      setNotice(`${code} applied.`)
-      reload()
-    })
-  }
+  const applyOffer = (code: string) => run(async () => {
+    await customerClient.call(`${path}/apply-offer`, { method: 'POST', auth: true, body: { code } })
+    setNotice(`${code} applied.`)
+    reload()
+  })
+  const removeOffer = () => run(async () => {
+    await customerClient.call(`${path}/offer`, { method: 'DELETE', auth: true })
+    setNotice('Coupon removed.')
+    reload()
+  })
   const checkCharge = () => run(async () => setCharge(await customerClient.call<Charge>(`${path}/cancellation`, { auth: true })))
   const cancel = () => run(async () => {
     await customerClient.call(`${path}/cancel`, { method: 'POST', auth: true })
@@ -49,6 +52,8 @@ export default function OrderPage() {
   })
 
   const journey = order?.type === 'FLIGHT' || order?.type === 'BUS'
+  // Coupons and payment apply only while the order can still be paid.
+  const payable = order?.status === 'PENDING_PAYMENT' && !orderExpired(order)
 
   return (
     <AccountLayout trail title="Order details" subtitle="Your ticket or receipt.">
@@ -60,20 +65,17 @@ export default function OrderPage() {
               ? <Button variant="outline" to={receiptPath(order.id)}>View Bill Receipt</Button>
               : <Button variant="outline" onClick={() => window.print()}>Download Ticket / Receipt</Button>}
           </OrderCard>
-          {order.status === 'PENDING_PAYMENT' && (
-            <Card title="Apply a coupon">
-              {order.offerCode ? (
-                <p className="text-sm font-semibold text-brand">{order.offerCode} is applied to this order.</p>
-              ) : (
-                <form onSubmit={applyOffer} className="space-y-4">
-                  <Field label="Offer code" name="code" required />
-                  <Button type="submit" disabled={busy}>Apply Coupon</Button>
-                </form>
-              )}
+          {payable && paymentResult === 'failed' && <p role="alert" className="text-sm font-semibold text-red-600">The payment was not completed. You can try again.</p>}
+          {payable && <CouponPicker path={path} applied={order.offerCode} busy={busy} onApply={applyOffer} onRemove={removeOffer} />}
+          {payable && <PayCard orderId={order.id} amount={orderAmount(order)} testMode={order.isMock} onPaid={reload} />}
+          {!payable && order.offerCode && (
+            <Card title="Coupon history">
+              <p className="font-bold text-navy">{order.offerCode}</p>
+              <p className="text-sm text-muted">Applied to this order{order.discountPaise ? ` · Discount ${inr(order.discountPaise / 100)}` : ''}</p>
             </Card>
           )}
-          {order.status === 'PENDING_PAYMENT' && <PaymentMethods amount={orderAmount(order)} />}
-          {journey && order.status !== 'CANCELLED' && (
+          {orderExpired(order) && <p role="status" className="text-sm font-semibold text-muted">This order has expired because it was not paid in time. Please book again.</p>}
+          {journey && order.status === 'CONFIRMED' && (
             <Card title="Cancellation">
               {charge ? (
                 <div className="space-y-4">

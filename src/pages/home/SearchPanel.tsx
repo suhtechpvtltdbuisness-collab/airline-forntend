@@ -52,7 +52,7 @@ export default function SearchPanel() {
     if (values.from && values.from === values.to) return setError('From and To city must be different.')
     const search = new URLSearchParams(// Only visible fields are sent, so a one-way search drops an earlier return date and class.
     Object.entries(values).filter(([name, value]) => value && (['adults', 'children', 'infants'].includes(name) || fields.some((field) => field.name === name))))
-    const path = tab !== 'recharge' ? `/${tab}/results` : values.category === 'mobile' ? '/recharge/mobile/details' : `/recharge/${values.category}`
+    const path = tab !== 'recharge' ? `/${tab}/results` : values.category === 'mobile' ? '/recharge/mobile-prepaid' : `/recharge/${values.category}`
     navigate(`${path}?${search}`)
   }
 

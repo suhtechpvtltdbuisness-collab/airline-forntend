@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { bills } from '../../data/home'
+import BrandMark from '../bills/BrandMark'
 
 // Glossy icon block per accent colour: gradient face plus a darker bottom edge.
 const tiles: Record<string, string> = {
@@ -10,7 +11,11 @@ const tiles: Record<string, string> = {
 export default function QuickBills() {
   return (
     <section className="pt-11.5 pb-14.5">
-      <h2 className="text-2xl font-bold text-white md:text-[1.75rem]">Recharge & pay bills in seconds</h2>
+      <div className="flex items-center gap-4">
+        {/* Brand rule: the B mnemonic is on the home page, is clickable and sits on white. */}
+        <Link to="/recharge" aria-label="Bill Payment" className="rounded-xl bg-white px-3 py-1.5"><BrandMark name="b-mnemonic" /></Link>
+        <h2 className="text-2xl font-bold text-white md:text-[1.75rem]">Recharge & pay bills in seconds</h2>
+      </div>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-6">
         {bills.map(({ label, icon: Icon, color }) => (
           <Link key={label} to={`/recharge/${label.toLowerCase()}`} className="group tile-3d flex h-36 flex-col items-center justify-center">

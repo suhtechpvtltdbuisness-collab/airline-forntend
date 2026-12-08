@@ -1,4 +1,8 @@
-const files = import.meta.glob('../../assets/bbps/*.{png,svg,mp3}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+// The logos are built into the code, so they cannot fail to load on their own. The sound stays a file.
+const files: Record<string, string> = {
+  ...import.meta.glob<string>('../../assets/bbps/*.{png,svg}', { eager: true, query: '?inline', import: 'default' }),
+  ...import.meta.glob<string>('../../assets/bbps/*.mp3', { eager: true, query: '?url', import: 'default' }),
+}
 
 const find = (name: string) => Object.entries(files).find(([path]) => path.split('/').pop()?.startsWith(`${name}.`))?.[1]
 

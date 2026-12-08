@@ -12,22 +12,21 @@ const tile = 'card card-lift flex items-center gap-3 bg-white px-5 py-4'
 
 export default function HubPage() {
   const { data, error } = useApi<Category[]>('/b2c/bills/categories')
+  // Mobile recharge first, as it is used the most.
+  const tiles = data && [...data].sort((a, b) => Number(b.id === 'mobile-prepaid') - Number(a.id === 'mobile-prepaid'))
 
   return (
     <BillLayout title="Recharge & pay bills in seconds" subtitle="Your everyday essentials, all in one convenient place.">
       <Card title={<span className="flex items-center gap-3"><BrandMark name="b-mnemonic" /> Bill Payment</span>}>
         <LiveStatus loading={!data && !error} error={error} />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Link to="/recharge/mobile" className={tile}>
-            <mobileService.icon className="size-7 text-brand" />
-            <span className="font-semibold text-navy">Mobile Recharge</span>
-          </Link>
-          {data?.map(({ id, name, billerCount }) => {
-            const Icon = services.find((service) => service.slug === id)?.icon
+          {tiles?.map(({ id, name, billerCount }) => {
+            const recharge = id === 'mobile-prepaid'
+            const Icon = recharge ? mobileService.icon : services.find((service) => service.slug === id)?.icon
             return (
               <Link key={id} to={`/recharge/${id}`} className={tile}>
                 {Icon && <Icon className="size-7 text-brand" />}
-                <span className={cn('font-semibold', billerCount ? 'text-navy' : 'text-muted')}>{name}</span>
+                <span className={cn('font-semibold', billerCount ? 'text-navy' : 'text-muted')}>{recharge ? 'Mobile Recharge' : name}</span>
               </Link>
             )
           })}

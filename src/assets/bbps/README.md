@@ -1,13 +1,11 @@
 # Bharat Connect brand files
 
-Put the official files from BillAvenue / NPCI here, with these names. Until then the pages show a
-text placeholder, which will not pass front-end approval.
+Official files from the Bharat Connect Brand Centre (https://www.bharat-connect.com/brand-centre/).
+Keep these names; the pages pick them up by name.
 
 | File | Used for |
 |---|---|
-| `b-mnemonic.png` | Entry to Bill Payment |
-| `bharat-connect.png` | Top right of every bill page |
-| `b-assured.png` | Top right of the success page and receipt |
+| `b-mnemonic.svg` | Entry to Bill Payment |
+| `bharat-connect.svg` | Top right of every bill page |
+| `b-assured.svg` | Top right of the success page and receipt |
 | `b-assured.mp3` | Sound played on a successful payment |
-
-`.svg` works too for the images.
