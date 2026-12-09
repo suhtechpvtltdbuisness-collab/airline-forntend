@@ -9,7 +9,9 @@ import { customerClient, errorText } from '../../lib/api'
 import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDetail, type Plan } from '../../lib/bills'
 import { payWithGateway } from '../../lib/pay'
 import { useApi } from '../../lib/useApi'
+import { inr } from '../../utils/format'
 import BillLayout from './BillLayout'
+import PlanPicker from './PlanPicker'
 import Rows from './Rows'
 import Select from './Select'
 
@@ -33,7 +35,8 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
   const { status, user } = useAuth()
   const navigate = useNavigate()
   const prefill = useSearchParams()[0].get('number') ?? ''
-  const plans = useApi<Plan[]>(`${path}/plans`).data
+  const planList = useApi<Plan[]>(`${path}/plans`)
+  const plans = planList.data
   const [values, setValues] = useState<Record<string, string>>(() => (biller.inputs.length === 1 ? { [biller.inputs[0].name]: prefill } : {}))
   const [mobile, setMobile] = useState('')
   const [bill, setBill] = useState<Bill | null>(null)
@@ -139,7 +142,10 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
             <Field key={input.name} label={input.name} required={!input.optional} minLength={input.minLength || undefined} maxLength={input.maxLength}
               inputMode={input.type === 'NUMERIC' ? 'numeric' : undefined} value={values[input.name] ?? ''} onChange={(event) => { reset(); setValues({ ...values, [input.name]: event.target.value }) }} />
           ))}
-          <Field label="Customer mobile number" type="tel" required value={number} onChange={(event) => { reset(); setMobile(event.target.value) }} />
+          {/* A recharge needs one number. The payer's own number goes with it silently. */}
+          {biller.category !== 'mobile-prepaid' && (
+            <Field label="Customer mobile number" type="tel" required value={number} onChange={(event) => { reset(); setMobile(event.target.value) }} />
+          )}
           {status !== 'authed' && <Button to="/login">Sign in to continue</Button>}
           {status === 'authed' && !(direct && !mustValidate) && (
             <Button type="submit" disabled={busy}>{canFetch ? 'Fetch Bill' : 'Verify Details'}</Button>
@@ -147,6 +153,8 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
         </form>
         {!readyToPay && <div className="mt-3"><LiveStatus error={error} /></div>}
       </Card>
+
+      {biller.hasPlans && !bill && <PlanPicker plans={plans} error={planList.error} value={planId} onChange={setPlanId} />}
 
       {bill && (
         <Card title="Bill details">
@@ -182,15 +190,9 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
             if (details.reportValidity()) create(event)
           }} className="space-y-4">
             {biller.hasPlans && !bill ? (
-              <fieldset className="space-y-2">
-                <legend className="mb-2 font-semibold text-navy">Choose a plan</legend>
-                {plans?.map((item) => (
-                  <label key={item.id} className="flex items-center gap-3">
-                    <input type="radio" name="plan" required checked={planId === item.id} onChange={() => setPlanId(item.id)} />
-                    <span><strong>{money(item.amountPaise)}</strong> · {item.category} · {item.description}</span>
-                  </label>
-                ))}
-              </fieldset>
+              <p className={plan ? 'font-semibold text-navy' : 'text-muted'}>
+                {plan ? <>Selected plan: <strong>{inr(plan.amountPaise / 100)}</strong> · {plan.description}</> : 'Choose a plan above to continue.'}
+              </p>
             ) : (!bill || otherAllowed) && (
               <Field label={bill ? 'Pay a different amount (₹, optional)' : 'Amount (₹)'} required={!bill} inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" title="Rupees, for example 250 or 250.50" value={amount} onChange={(event) => setAmount(event.target.value)} />
             )}
@@ -204,7 +206,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
               </p>
             )}
             <LiveStatus error={error} />
-            <Button type="submit" disabled={busy}>Continue to Pay</Button>
+            <Button type="submit" disabled={busy || (biller.hasPlans && !bill && !plan)}>Continue to Pay</Button>
           </form>
         </Card>
       )}

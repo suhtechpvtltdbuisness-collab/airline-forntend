@@ -21,7 +21,7 @@ export type SearchField = { name: string; label: string; icon: FieldIcon; option
   | { type: 'text'; pattern: string; hint: string; numeric?: boolean }
 )
 
-export interface Lists { airports: Option[]; cities: Option[]; operators: Option[] }
+export interface Lists { airports: Option[]; cities: Option[] }
 
 const same = (...values: string[]): Option[] => values.map((value) => ({ value, label: value }))
 
@@ -32,7 +32,6 @@ export const fallback: Lists = {
     ['GOI', 'Goa'], ['PNQ', 'Pune'], ['AMD', 'Ahmedabad'], ['JAI', 'Jaipur'], ['COK', 'Kochi'], ['SXR', 'Srinagar'],
   ].map(([value, city]) => ({ value, label: `${city} (${value})` })),
   cities: same('Delhi', 'Jaipur', 'Mumbai', 'Pune', 'Bengaluru', 'Hyderabad', 'Chennai', 'Goa', 'Manali', 'Chandigarh'),
-  operators: [{ value: 'airtel', label: 'Airtel' }, { value: 'jio', label: 'Jio' }, { value: 'vi', label: 'Vi' }, { value: 'bsnl', label: 'BSNL' }],
 }
 
 export const searchFields = (tab: Tab, roundTrip: boolean, lists: Lists): SearchField[] => {
@@ -52,12 +51,8 @@ export const searchFields = (tab: Tab, roundTrip: boolean, lists: Lists): Search
     { name: 'date', label: 'Journey Date', icon: 'calendar', type: 'date' },
     { name: 'return', label: roundTrip ? 'Return Date' : 'Return (optional)', icon: 'calendar', type: 'date', after: 'date', optional: !roundTrip },
   ]
-  return [
-    { name: 'category', label: 'Service Category', icon: 'grid', type: 'select', options: [{ value: 'mobile', label: 'Mobile' }, { value: 'electricity', label: 'Electricity' }, { value: 'dth', label: 'DTH' }, { value: 'broadband', label: 'Broadband' }, { value: 'fastag', label: 'FASTag' }] },
-    { name: 'number', label: 'Mobile / Consumer ID', icon: 'phone', type: 'text', pattern: '[A-Za-z0-9]{6,20}', hint: '6 to 20 letters or digits' },
-    { name: 'operator', label: 'Operator', icon: 'building', type: 'select', options: lists.operators, optional: true },
-    { name: 'amount', label: 'Amount', icon: 'rupee', type: 'text', pattern: '[0-9]{1,6}', hint: 'Whole rupees', numeric: true, optional: true },
-  ]
+  // The Recharge & Bills tab has its own panel, so it has no generic fields.
+  return []
 }
 
 export const submitLabels: Record<Tab, string> = { flights: 'Search Flights', buses: 'Search Buses', recharge: 'Continue' }

@@ -4,7 +4,7 @@ import { next, rewrite } from '@vercel/functions'
 // The backend rejects foreign Origin headers (403), so this site's own origin is dropped.
 // Requests from other sites keep theirs and are still rejected by the backend.
 declare const process: { env: Record<string, string | undefined> }
-const TARGET = process.env.API_PROXY_TARGET || 'https://twopay-backend-production.up.railway.app'
+const TARGET = process.env.API_PROXY_TARGET || 'https://api.twopaygo.com'
 
 export const config = { matcher: '/api/:path*' }
 
