@@ -196,9 +196,23 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
             ) : (!bill || otherAllowed) && (
               <Field label={bill ? 'Pay a different amount (₹, optional)' : 'Amount (₹)'} required={!bill} inputMode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" title="Rupees, for example 250 or 250.50" value={amount} onChange={(event) => setAmount(event.target.value)} />
             )}
-            <Select label="Payment mode" value={mode} onChange={(event) => setMode(event.target.value)}>
-              {biller.paymentModes.map((item) => <option key={item.name}>{item.name}</option>)}
-            </Select>
+            <div role="radiogroup" aria-label="Payment mode">
+              <p className="mb-2 text-sm font-semibold text-navy">Payment mode</p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {biller.paymentModes.map((item) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === item.name}
+                    onClick={() => setMode(item.name)}
+                    className={`rounded-xl border-2 px-3 py-3 text-sm font-semibold transition ${mode === item.name ? 'border-brand bg-brand/5 text-brand' : 'border-[#e3e9f7] text-navy hover:bg-[#f4f7ff]'}`}
+                  >
+                    {item.name}
+                  </button>
+                ))}
+              </div>
+            </div>
             {payAmount > 0 && (
               <p className="text-muted">
                 Customer convenience fee {bill ? money(bill.convenienceFeePaise) : 'shown on the next step'}

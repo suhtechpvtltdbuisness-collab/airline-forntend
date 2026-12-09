@@ -28,10 +28,10 @@ export default function TransactionsPage() {
   }
 
   return (
-    <BillLayout title="Search transaction" subtitle="Find a bill payment by its BBPS Transaction ID, or by date.">
+    <BillLayout title="Search transaction" subtitle="Find a bill payment by its B-Connect Transaction ID, or by date.">
       <Card title="Search by">
         <form onSubmit={search} className="space-y-4">
-          <Field label="BBPS Transaction ID" name="txnRefId" maxLength={20} />
+          <Field label="B-Connect Transaction ID" name="txnRefId" maxLength={20} />
           <p className="text-center text-xs text-muted">or by mobile number and date range</p>
           <Field label="Mobile number (verified by OTP at sign in)" value={user?.mobile?.slice(-10) ?? ''} readOnly />
           <div className="grid gap-4 sm:grid-cols-2">
@@ -49,7 +49,7 @@ export default function TransactionsPage() {
             ['Agent ID', txn.agentId],
             ['Amount', money(txn.amountPaise)],
             ['Transaction date', dateTime(txn.txnDate)],
-            ['BBPS Transaction ID', txn.txnRefId],
+            ['B-Connect Transaction ID', txn.txnRefId],
             ['Status', txn.txnStatus],
           ]} />
           <Link to={receiptPath(txn.orderId)} className="font-semibold text-brand">View receipt</Link>

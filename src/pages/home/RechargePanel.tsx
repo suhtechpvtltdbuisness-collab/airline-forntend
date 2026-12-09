@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { cn } from '../../utils/format'
+import BrandMark from '../bills/BrandMark'
 import { ServiceIcon, labelOf } from '../bills/serviceCatalog'
 
 // The services people use most. Every other one is behind "View all".
@@ -21,7 +22,10 @@ export default function RechargePanel({ category, number, onCategory, onNumber }
     <div className="space-y-5 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2 sm:pl-2">
         <p className="text-sm text-muted"><span className="mr-3 font-semibold text-brand">Everyday essentials, made easy</span>Recharge · Bills · More</p>
-        <Link to="/recharge" className="text-sm font-semibold text-brand hover:underline">View all services →</Link>
+        <div className="flex items-center gap-4">
+          <Link to="/recharge" className="text-sm font-semibold text-brand hover:underline">View all services →</Link>
+          <BrandMark name="bharat-connect" />
+        </div>
       </div>
 
       <div role="radiogroup" aria-label="Service" className="grid grid-cols-4 gap-2 sm:grid-cols-8">

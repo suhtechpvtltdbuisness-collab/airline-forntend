@@ -53,7 +53,7 @@ export default function ReceiptPage() {
       {order && d && (
         <Card title="Payment receipt">
           <Rows rows={[
-            ['BBPS Transaction ID', order.providerReference],
+            ['B-Connect Transaction ID', order.providerReference],
             ['Biller ID', d.billerId],
             ['Biller name', d.biller],
             ['Customer name', d.customerName],
