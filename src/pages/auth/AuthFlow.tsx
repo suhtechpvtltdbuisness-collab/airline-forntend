@@ -22,7 +22,7 @@ const describe = (error: unknown) => (error instanceof ApiError ? messages[error
 export default function AuthFlow({ mode }: { mode: 'login' | 'signup' }) {
   const { status, sendOtp, resendOtp, verifyOtp } = useAuth()
   const navigate = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/account'
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/'
   const [mobile, setMobile] = useState('')
   const [accepted, setAccepted] = useState(true)
   const [otp, setOtp] = useState('')
