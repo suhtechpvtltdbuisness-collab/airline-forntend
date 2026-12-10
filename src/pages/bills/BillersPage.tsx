@@ -5,7 +5,6 @@ import Field from '../../components/ui/Field'
 import LiveStatus from '../../components/ui/LiveStatus'
 import type { BillerRow, Category } from '../../lib/bills'
 import { useApi } from '../../lib/useApi'
-import BrandMark from './BrandMark'
 import ServiceShell from './ServiceShell'
 import Choice from './Choice'
 import Select from './Select'
@@ -27,7 +26,7 @@ export default function BillersPage() {
 
   return (
     <ServiceShell service={service} crumbs={[{ label: labelOf(service, name) }]}>
-      <Card step="01" title="Bharat Connect Billers" subtitle="Select your biller from the category, or search by the biller name." aside={<BrandMark name="b-mnemonic" />}>
+      <Card step="01" title="Bharat Connect Billers" subtitle="Select your biller from the category, or search by the biller name.">
         <div className="space-y-4">
           <Choice<By> legend="Select by" name="by" value={by} onChange={setBy} options={[
             { value: 'category', label: 'Biller Category' },

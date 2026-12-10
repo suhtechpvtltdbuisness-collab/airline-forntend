@@ -11,7 +11,6 @@ import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDeta
 import { payWithGateway } from '../../lib/pay'
 import { useApi } from '../../lib/useApi'
 import { inr } from '../../utils/format'
-import BrandMark from './BrandMark'
 import ServiceShell from './ServiceShell'
 import PlanPicker from './PlanPicker'
 import Rows from './Rows'
@@ -163,7 +162,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
 
   if (order) {
     return withSummary(
-      <Card step="04" title="Bill Payment" subtitle="Check the details and confirm the payment." aside={<BrandMark name="b-mnemonic" />}>
+      <Card step="04" title="Bill Payment" subtitle="Check the details and confirm the payment.">
         <Rows rows={[
           ['Biller category', biller.categoryName],
           ['Biller', order.details.biller],
@@ -192,7 +191,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
     <>
       <Card step="01" title={recharge ? 'Recharge details' : canFetch ? 'Get Bill Details' : 'Consumer details'}
         subtitle={recharge ? 'Enter your number to see the plans.' : 'Enter the details exactly as printed on your bill.'}
-        aside={<div className="flex items-center gap-4">{ready && <span className="hidden items-center gap-1.5 text-sm font-semibold text-brand sm:flex"><span className="size-2 rounded-full bg-brand" />Ready</span>}<BrandMark name="b-mnemonic" /></div>}>
+        aside={<div className="flex items-center gap-4">{ready && <span className="hidden items-center gap-1.5 text-sm font-semibold text-brand sm:flex"><span className="size-2 rounded-full bg-brand" />Ready</span>}</div>}>
         <form onSubmit={direct && !mustValidate ? create : check} id="details" className="space-y-4">
           <Rows rows={[['Biller category', biller.categoryName], ['Biller name', biller.name]]} />
           {biller.inputs.map((input) => input.options.length ? (
@@ -219,7 +218,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
       {biller.hasPlans && !bill && <PlanPicker plans={plans} error={planList.error} value={planId} onChange={setPlanId} />}
 
       {bill && (
-        <Card step="02" title="Bill details" subtitle="As sent by the biller through Bharat Connect." aside={<BrandMark name="b-mnemonic" />}>
+        <Card step="02" title="Bill details" subtitle="As sent by the biller through Bharat Connect.">
           <Rows rows={[
             ['Biller name', biller.name],
             ['Customer name', bill.customerName],
@@ -247,7 +246,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
       )}
 
       {readyToPay && status === 'authed' && (
-        <Card step="03" title="Payment" subtitle="Choose how you want to pay." aside={<BrandMark name="b-mnemonic" />}>
+        <Card step="03" title="Payment" subtitle="Choose how you want to pay.">
           <form onSubmit={(event) => {
             const details = document.getElementById('details') as HTMLFormElement
             event.preventDefault()

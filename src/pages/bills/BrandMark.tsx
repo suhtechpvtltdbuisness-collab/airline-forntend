@@ -27,8 +27,11 @@ export default function BrandMark({ name }: { name: keyof typeof labels }) {
   )
 }
 
-/** The success sound, if its file has been added. Browsers may block it without a recent click. */
-export function playAssured() {
+/**
+ * Plays the Bharat Connect sonic identity (MOGO). Resolves false when the browser blocks it, which
+ * happens on a page opened without a click, such as the return from the payment gateway.
+ */
+export function playAssured(): Promise<boolean> {
   const src = Object.entries(files).find(([path]) => path.endsWith('b-assured.mp3'))?.[1]
-  if (src) new Audio(src).play().catch(() => {})
+  return src ? new Audio(src).play().then(() => true, () => false) : Promise.resolve(false)
 }

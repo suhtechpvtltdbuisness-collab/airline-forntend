@@ -1,17 +1,16 @@
-import { Bus, Menu, Plane, X } from 'lucide-react'
+import { Bus, Menu, Plane, ReceiptText, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { cn } from '../../utils/format'
 import { useAuth } from '../../context/AuthContext'
 import { UserIcon } from '../ui/icons'
-import BrandMark from '../../pages/bills/BrandMark'
 import Logo from './Logo'
 
-// The three services as raised tiles. Bill payment carries the Bharat Connect B mnemonic (brand rule: entry point).
+// The three services as raised tiles. The B mnemonic is on the home page only (Bharat Connect review).
 const services: { label: string; to: string; icon: ReactNode }[] = [
   { label: 'Flights', to: '/flights', icon: <Plane aria-hidden className="size-6 text-brand" /> },
   { label: 'Buses', to: '/buses', icon: <Bus aria-hidden className="size-6 text-brand" /> },
-  { label: 'Recharge and Bills', to: '/recharge', icon: <BrandMark name="b-mnemonic" /> },
+  { label: 'Recharge and Bills', to: '/recharge', icon: <ReceiptText aria-hidden className="size-6 text-brand" /> },
 ]
 
 export default function Navbar() {

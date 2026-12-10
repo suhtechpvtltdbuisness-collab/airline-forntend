@@ -33,12 +33,16 @@ export default function ReceiptPage() {
   const success = order?.status === 'CONFIRMED'
   // Straight after paying, the confirmation screen comes first; the receipt is one click away.
   const [confirmation, setConfirmation] = useState(justPaid)
+  // Brand rule: the sonic identity plays as B Assured appears. The confirmation is held back until the
+  // sound starts; if the browser blocks it (no click since the gateway), a click shows both together.
+  const [sound, setSound] = useState<'trying' | 'played' | 'blocked'>(justPaid ? 'trying' : 'played')
   useEffect(() => {
     if (!success || !justPaid) return
-    playAssured()
+    playAssured().then((played) => setSound(played ? 'played' : 'blocked'))
     // Once only: a reload of the receipt stays silent.
     navigate(location.pathname, { replace: true, state: null })
   }, [success, justPaid, navigate, location.pathname])
+  const reveal = () => { setSound('played'); playAssured() }
 
   const check = async () => {
     setBusy(true)
@@ -63,6 +67,20 @@ export default function ReceiptPage() {
       {children}
     </Card>
   )
+
+  if (order && d && success && confirmation && sound !== 'played') {
+    return (
+      <BillLayout title="Payment successful" subtitle="Your bill payment is complete." mark="none">
+        <Card>
+          <div className="flex flex-col items-center gap-4 py-8 text-center" role="status">
+            <CircleCheck aria-hidden className="size-16 text-brand" strokeWidth={1.5} />
+            <p className="text-lg font-semibold text-navy">Your payment has been received.</p>
+            {sound === 'blocked' && <Button onClick={reveal}>View Payment Confirmation</Button>}
+          </div>
+        </Card>
+      </BillLayout>
+    )
+  }
 
   if (order && d && success && confirmation) {
     return (

@@ -22,14 +22,18 @@ export default function ServiceShell({ service, crumbs, children }: { service: s
   return (
     <div className="bg-white">
       <div className="mx-auto max-w-[90rem] px-4 pt-8 pb-15 lg:px-18">
-        <nav className="mb-5 flex flex-wrap gap-2 text-xs font-medium text-muted uppercase">
-          {[{ label: 'Home', to: '/' }, { label: 'Recharge & Bills', to: '/recharge' }, ...crumbs].map(({ label, to }, index) => (
-            <Fragment key={label}>
-              {index > 0 && <span>/</span>}
-              {to ? <Link to={to}>{label}</Link> : <span>{label}</span>}
-            </Fragment>
-          ))}
-        </nav>
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <nav className="flex flex-wrap gap-2 text-xs font-medium text-muted uppercase">
+            {[{ label: 'Home', to: '/' }, { label: 'Recharge & Bills', to: '/recharge' }, ...crumbs].map(({ label, to }, index) => (
+              <Fragment key={label}>
+                {index > 0 && <span>/</span>}
+                {to ? <Link to={to}>{label}</Link> : <span>{label}</span>}
+              </Fragment>
+            ))}
+          </nav>
+          {/* Brand rule: the Bharat Connect logo at the top right of the page, on white. */}
+          <span className="shrink-0 bg-white"><BrandMark name="bharat-connect" /></span>
+        </div>
 
         <section className="rounded-3xl bg-navy p-5 text-white sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -42,7 +46,6 @@ export default function ServiceShell({ service, crumbs, children }: { service: s
                 className="flex h-11 items-center gap-1.5 rounded-xl border border-white/25 px-4 text-sm font-semibold hover:bg-white/10">
                 {expanded ? 'Show less' : 'View all'} <ChevronDown aria-hidden className={cn('size-4 transition', expanded && 'rotate-180')} />
               </button>
-              <span className="rounded-xl bg-white px-3 py-2"><BrandMark name="bharat-connect" /></span>
             </div>
           </div>
           <div id="service-tiles" className={cn('-mx-1 mt-6 gap-3 px-1 pt-1 pb-2', expanded ? 'grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]' : 'flex overflow-x-auto')}>

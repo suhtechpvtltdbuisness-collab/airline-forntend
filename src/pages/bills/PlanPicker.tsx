@@ -1,4 +1,3 @@
-import BrandMark from './BrandMark'
 import { Check, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Card from '../../components/ui/Card'
@@ -21,7 +20,7 @@ export default function PlanPicker({ plans, error, value, onChange }: Props) {
     amount ? String(p.amountPaise / 100).startsWith(amount) : (p.category || 'Other') === category)
 
   return (
-    <Card step="02" title="Choose a plan" subtitle="Plans for your operator." aside={<BrandMark name="b-mnemonic" />}>
+    <Card step="02" title="Choose a plan" subtitle="Plans for your operator.">
       <LiveStatus loading={!plans && !error} error={error ?? ''} />
       {plans && !plans.length && <p className="text-muted">No plans are listed for this operator. Please try again later.</p>}
       {plans && plans.length > 0 && (
