@@ -27,7 +27,13 @@ input[type='radio'] {
 input[type='radio']:checked { background: radial-gradient(circle, currentColor 52%, transparent 60%); }
 /* Desktop is the 1440px design scaled to the screen (16px root at 1440), capped for very large displays. */
 @media (min-width: 1024px) { html { font-size: min(calc(100vw / 90), 24px); } }
-@media print { header, footer, aside { display: none !important; } }
+@media print {
+  header, footer, aside { display: none !important; }
+  /* A bill receipt prints on its own, without the page around it. */
+  body:has(.print-receipt) * { visibility: hidden; }
+  body:has(.print-receipt) .print-receipt, body:has(.print-receipt) .print-receipt * { visibility: visible; }
+  .print-receipt { position: absolute; inset: 0 0 auto; border: 0; box-shadow: none; }
+}
 
 /* Shared card surface: 20px radius, very light border, soft floating shadow. */
 @utility card {

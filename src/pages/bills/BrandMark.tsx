@@ -6,6 +6,9 @@ const files: Record<string, string> = {
 
 const find = (name: string) => Object.entries(files).find(([path]) => path.split('/').pop()?.startsWith(`${name}.`))?.[1]
 
+/** The logo file as a data URL, for drawing it elsewhere such as the receipt PDF. */
+export const logoSrc = (name: 'b-mnemonic' | 'bharat-connect' | 'b-assured') => find(name)
+
 const labels = { 'b-mnemonic': 'B', 'bharat-connect': 'Bharat Connect', 'b-assured': 'B Assured' }
 
 // Sizes set by Bharat Connect: the logo is 83 x 30 px and B Assured 130 x 120 px on every screen.

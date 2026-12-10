@@ -1,3 +1,4 @@
+import BrandMark from './BrandMark'
 import { Check, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import Card from '../../components/ui/Card'
@@ -9,16 +10,18 @@ interface Props { plans: Plan[] | null; error?: string; value: string; onChange:
 
 /** The operator's recharge plans, grouped by what they are for, with the price first. */
 export default function PlanPicker({ plans, error, value, onChange }: Props) {
-  const [category, setCategory] = useState('All')
+  const [picked, setCategory] = useState('')
   const [query, setQuery] = useState('')
 
-  const categories = useMemo(() => ['All', ...new Set((plans ?? []).map((p) => p.category || 'Other'))], [plans])
+  const categories = useMemo(() => [...new Set((plans ?? []).map((p) => p.category || 'Other'))], [plans])
+  // The first plan type is open until the user picks one. A search by amount looks in every type.
+  const category = categories.includes(picked) ? picked : categories[0]
+  const amount = query.trim()
   const shown = (plans ?? []).filter((p) =>
-    (category === 'All' || (p.category || 'Other') === category) &&
-    (!query.trim() || String(p.amountPaise / 100).startsWith(query.trim())))
+    amount ? String(p.amountPaise / 100).startsWith(amount) : (p.category || 'Other') === category)
 
   return (
-    <Card title="Choose a plan">
+    <Card step="02" title="Choose a plan" subtitle="Plans for your operator." aside={<BrandMark name="b-mnemonic" />}>
       <LiveStatus loading={!plans && !error} error={error ?? ''} />
       {plans && !plans.length && <p className="text-muted">No plans are listed for this operator. Please try again later.</p>}
       {plans && plans.length > 0 && (
@@ -41,9 +44,9 @@ export default function PlanPicker({ plans, error, value, onChange }: Props) {
                 key={name}
                 type="button"
                 role="tab"
-                aria-selected={category === name}
-                onClick={() => setCategory(name)}
-                className={cn('shrink-0 rounded-full border px-4 py-2 text-sm font-semibold', category === name ? 'border-navy bg-navy text-white' : 'border-[#e3e9f7] bg-white text-navy')}
+                aria-selected={!amount && category === name}
+                onClick={() => { setCategory(name); setQuery('') }}
+                className={cn('shrink-0 rounded-full border px-4 py-2 text-sm font-semibold', !amount && category === name ? 'border-navy bg-navy text-white' : 'border-[#e3e9f7] bg-white text-navy')}
               >
                 {name}
               </button>

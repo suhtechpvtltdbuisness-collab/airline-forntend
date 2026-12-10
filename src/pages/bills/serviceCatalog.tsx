@@ -65,11 +65,11 @@ export const GROUPS: { title: string; ids: string[] }[] = [
 export const labelOf = (id: string, fallback = id) => SERVICES[id]?.label ?? fallback
 
 /** The rounded, tinted square that holds a service's icon. */
-export function ServiceIcon({ id, className }: { id: string; className?: string }) {
+export function ServiceIcon({ id, className, small }: { id: string; className?: string; small?: boolean }) {
   const { icon: Glyph, tint } = SERVICES[id] ?? { icon: Landmark, tint: 'navy' as Tint }
   return (
-    <span className={cn('grid size-14 shrink-0 place-items-center rounded-2xl', TINTS[tint], className)}>
-      <Glyph aria-hidden className="size-7" />
+    <span className={cn('grid shrink-0 place-items-center rounded-2xl', small ? 'size-12' : className?.includes('size-') ? '' : 'size-14', TINTS[tint], className)}>
+      <Glyph aria-hidden className={small ? 'size-6' : 'size-7'} />
     </span>
   )
 }

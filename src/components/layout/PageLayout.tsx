@@ -14,17 +14,16 @@ export interface PageLayoutProps {
   subtitle: string
   steps?: string[]
   menu?: ReactNode
-  /** A full width strip above the breadcrumbs. */
-  banner?: ReactNode
+  /** Shown at the top right, beside the title. */
+  titleAside?: ReactNode
   sidebar?: ReactNode
   children: ReactNode
 }
 
-export default function PageLayout({ crumbs, accentCrumbs, title, subtitle, steps, menu, banner, sidebar, children }: PageLayoutProps) {
+export default function PageLayout({ crumbs, accentCrumbs, title, subtitle, steps, menu, titleAside, sidebar, children }: PageLayoutProps) {
   return (
     <div className="bg-soft">
       <div className={cn('mx-auto max-w-[90rem] px-4 lg:px-18', crumbs ? 'pt-10 pb-15' : 'pt-11 pb-18')}>
-        {banner}
         {crumbs && (
           <nav className={cn('mb-5 flex flex-wrap text-xs font-medium uppercase', accentCrumbs ? 'gap-1 text-brand' : 'gap-2 text-muted')}>
             {crumbs.map(({ label, to }, index) => (
@@ -35,8 +34,13 @@ export default function PageLayout({ crumbs, accentCrumbs, title, subtitle, step
             ))}
           </nav>
         )}
-        <h1 className="text-3xl font-bold text-navy md:text-[2.5rem]/[3.25rem]">{title}</h1>
-        <p className="mt-4 text-muted">{subtitle}</p>
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold text-navy md:text-[2.5rem]/[3.25rem]">{title}</h1>
+            <p className="mt-4 text-muted">{subtitle}</p>
+          </div>
+          {titleAside}
+        </div>
         {steps && (
           <ol className="mt-4 flex min-h-15 items-center gap-4 overflow-x-auto bg-white px-5 text-sm font-semibold whitespace-nowrap text-brand">
             {steps.map((step, index) => (

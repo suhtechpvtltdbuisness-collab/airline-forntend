@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { ReceiptText } from 'lucide-react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -10,7 +11,8 @@ import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDeta
 import { payWithGateway } from '../../lib/pay'
 import { useApi } from '../../lib/useApi'
 import { inr } from '../../utils/format'
-import BillLayout from './BillLayout'
+import BrandMark from './BrandMark'
+import ServiceShell from './ServiceShell'
 import PlanPicker from './PlanPicker'
 import Rows from './Rows'
 import Select from './Select'
@@ -24,10 +26,10 @@ export default function PayPage() {
   const crumbs = [{ label: biller?.categoryName ?? 'Billers', to: `/recharge/${service}` }]
 
   return (
-    <BillLayout screen="Bill Fetch & Payment" title={biller?.name ?? 'Pay your bill'} subtitle="Enter the details exactly as printed on your bill." crumbs={crumbs}>
+    <ServiceShell service={service} crumbs={[...crumbs, { label: biller?.name ?? 'Pay' }]}>
       {!biller && <LiveStatus loading={!error} error={error} />}
       {biller && <PayForm key={biller.id} biller={biller} path={path} />}
-    </BillLayout>
+    </ServiceShell>
   )
 }
 
@@ -46,6 +48,9 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
   const [amount, setAmount] = useState('')
   const [planId, setPlanId] = useState('')
   const [mode, setMode] = useState(biller.paymentModes[0]?.name ?? '')
+  // Bharat Connect records the payer's UPI ID for a UPI payment.
+  const [upiId, setUpiId] = useState('')
+  const upi = mode === 'UPI' ? { upiId: upiId.trim() } : {}
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -91,11 +96,12 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
   const create = (event: FormEvent) => {
     event.preventDefault()
     const body = bill
-      ? { quoteId: bill.quoteId, paymentMode: mode, ...(options.length && { amountOptions: options }), ...(amount && { amountPaise: toPaise(amount) }) }
+      ? { quoteId: bill.quoteId, paymentMode: mode, ...upi, ...(options.length && { amountOptions: options }), ...(amount && { amountPaise: toPaise(amount) }) }
       : {
           ...(validationId ? { validationId } : { billerId: biller.id, params }),
           ...(number && { mobile: number }),
           paymentMode: mode,
+          ...upi,
           ...(biller.hasPlans ? { planId } : { amountPaise: toPaise(amount) }),
         }
     run(async () => setOrder(await post<BillOrder>('/b2c/bills/orders', body)))
@@ -108,9 +114,56 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
     navigate(receiptPath(paid.id), { state: { justPaid: true } })
   })
 
+  const recharge = biller.hasPlans
+  const shownNumber = order?.details.consumerNumber ?? bill?.consumerNumber ?? params[0]?.value ?? ''
+  const fee = order?.details.convenienceFeePaise ?? bill?.convenienceFeePaise
+  const summaryAmount = order ? order.details.payAmountPaise : payAmount
+  const summary = (
+    <aside className="card overflow-hidden bg-white xl:sticky xl:top-4">
+      <header className="flex items-center gap-4 border-b border-line px-6 py-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-brand/20 bg-brand/10 text-brand"><ReceiptText aria-hidden className="size-6" /></span>
+        <div>
+          <h2 className="text-xl/7 font-semibold text-navy">{recharge ? 'Recharge summary' : 'Payment summary'}</h2>
+          <p className="text-sm text-muted">Review before you pay.</p>
+        </div>
+      </header>
+      <div className="p-6">
+        {summaryAmount > 0 ? (
+          <>
+            <Rows rows={[
+              ['Biller', biller.name],
+              ['Category', biller.categoryName],
+              ['Customer number', shownNumber],
+              ...(plan && !bill ? [['Plan', plan.description] as [string, ReactNode]] : []),
+              ['Amount', money(summaryAmount)],
+              ['Customer convenience fee (CCF)', fee === undefined ? 'Next step' : money(fee)],
+              ...(order?.discountPaise ? [['Discount', `−${money(order.discountPaise)}`] as [string, ReactNode]] : []),
+              ['Payment mode', order?.details.paymentMode ?? mode],
+            ]} />
+            <p className="flex items-baseline justify-between border-t border-line pt-4 font-semibold text-navy">
+              Total <span className="text-[1.75rem]/9 font-bold">{money(order ? order.payablePaise : summaryAmount + (fee ?? 0))}</span>
+            </p>
+          </>
+        ) : (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <span className="grid size-16 place-items-center rounded-2xl bg-soft text-brand"><ReceiptText aria-hidden className="size-8" /></span>
+            <p className="text-lg font-semibold text-navy">{recharge ? 'No plan selected' : 'No bill yet'}</p>
+            <p className="text-sm text-muted">{recharge ? 'Select a plan and your recharge details will appear here.' : 'Fetch your bill and the amount will appear here.'}</p>
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+  const withSummary = (main: ReactNode) => (
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="min-w-0 space-y-4">{main}</div>
+      {summary}
+    </div>
+  )
+
   if (order) {
-    return (
-      <Card title="Bill Payment">
+    return withSummary(
+      <Card step="04" title="Bill Payment" subtitle="Check the details and confirm the payment." aside={<BrandMark name="b-mnemonic" />}>
         <Rows rows={[
           ['Biller category', biller.categoryName],
           ['Biller', order.details.biller],
@@ -120,6 +173,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
           ...(order.discountPaise ? [['Discount', `−${money(order.discountPaise)}`] as [string, string]] : []),
           ['Total amount', money(order.payablePaise)],
           ['Payment mode', order.details.paymentMode],
+          ...(order.details.upiId ? [['UPI ID', order.details.upiId] as [string, string]] : []),
         ]} />
         <LiveStatus error={error} />
         <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
@@ -127,15 +181,18 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
           <Button variant="outline" disabled={busy} onClick={() => setOrder(null)}>Edit</Button>
         </div>
         {order.isMock && <p className="mt-3 text-xs font-medium text-brand">Test mode: no real bill is paid.</p>}
-      </Card>
+      </Card>,
     )
   }
 
   const readyToPay = bill || validationId || (direct && !mustValidate)
 
-  return (
+  const ready = params.length > 0
+  return withSummary(
     <>
-      <Card title={canFetch ? 'Get Bill Details' : 'Consumer details'}>
+      <Card step="01" title={recharge ? 'Recharge details' : canFetch ? 'Get Bill Details' : 'Consumer details'}
+        subtitle={recharge ? 'Enter your number to see the plans.' : 'Enter the details exactly as printed on your bill.'}
+        aside={<div className="flex items-center gap-4">{ready && <span className="hidden items-center gap-1.5 text-sm font-semibold text-brand sm:flex"><span className="size-2 rounded-full bg-brand" />Ready</span>}<BrandMark name="b-mnemonic" /></div>}>
         <form onSubmit={direct && !mustValidate ? create : check} id="details" className="space-y-4">
           <Rows rows={[['Biller category', biller.categoryName], ['Biller name', biller.name]]} />
           {biller.inputs.map((input) => input.options.length ? (
@@ -162,7 +219,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
       {biller.hasPlans && !bill && <PlanPicker plans={plans} error={planList.error} value={planId} onChange={setPlanId} />}
 
       {bill && (
-        <Card title="Bill details">
+        <Card step="02" title="Bill details" subtitle="As sent by the biller through Bharat Connect." aside={<BrandMark name="b-mnemonic" />}>
           <Rows rows={[
             ['Biller name', biller.name],
             ['Customer name', bill.customerName],
@@ -190,7 +247,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
       )}
 
       {readyToPay && status === 'authed' && (
-        <Card title="Payment">
+        <Card step="03" title="Payment" subtitle="Choose how you want to pay." aside={<BrandMark name="b-mnemonic" />}>
           <form onSubmit={(event) => {
             const details = document.getElementById('details') as HTMLFormElement
             event.preventDefault()
@@ -220,6 +277,10 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
                 ))}
               </div>
             </div>
+            {mode === 'UPI' && (
+              <Field label="Your UPI ID" required placeholder="name@bank" autoComplete="off" pattern="[a-zA-Z0-9._\-]{2,256}@[a-zA-Z]{2,64}"
+                title="A UPI ID such as name@okaxis" value={upiId} onChange={(event) => setUpiId(event.target.value)} />
+            )}
             {payAmount > 0 && (
               <p className="text-muted">
                 Customer convenience fee {bill ? money(bill.convenienceFeePaise) : 'shown on the next step'}
@@ -231,6 +292,6 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
           </form>
         </Card>
       )}
-    </>
+    </>,
   )
 }

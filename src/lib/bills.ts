@@ -50,6 +50,7 @@ export interface BillOrder {
     payAmountPaise: number
     convenienceFeePaise: number
     paymentMode: string
+    upiId?: string
     channel: string
     txnAt?: string
     approvalRefNumber?: string

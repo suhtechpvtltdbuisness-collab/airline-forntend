@@ -1,4 +1,4 @@
-import { Headphones, Monitor, Plane, ShieldCheck, Zap } from 'lucide-react'
+import { FileWarning, Headphones, Monitor, Plane, ShieldCheck, Zap } from 'lucide-react'
 import goa from '../assets/goa.jpg'
 import jaipur from '../assets/jaipur.jpg'
 import kashmir from '../assets/kashmir.jpg'
@@ -8,11 +8,13 @@ import mumbai from '../assets/mumbai.jpg'
 import { BoltIcon, CarIcon, PhoneIcon, WifiIcon } from '../components/ui/icons'
 
 export const bills = [
-  { label: 'Mobile', icon: PhoneIcon, color: 'text-brand' },
-  { label: 'Electricity', icon: BoltIcon, color: 'text-amber-500' },
-  { label: 'DTH', icon: Monitor, color: 'text-brand' },
-  { label: 'Broadband', icon: WifiIcon, color: 'text-amber-500' },
-  { label: 'FASTag', icon: CarIcon, color: 'text-brand' },
+  // `id` is the Bharat Connect category the tile opens.
+  { id: 'mobile-prepaid', label: 'Mobile', icon: PhoneIcon, color: 'text-brand' },
+  { id: 'electricity', label: 'Electricity', icon: BoltIcon, color: 'text-amber-500' },
+  { id: 'dth', label: 'DTH', icon: Monitor, color: 'text-brand' },
+  { id: 'broadband', label: 'Broadband', icon: WifiIcon, color: 'text-amber-500' },
+  { id: 'fastag', label: 'FASTag', icon: CarIcon, color: 'text-brand' },
+  { id: 'echallan', label: 'e-Challan', icon: FileWarning, color: 'text-amber-500' },
 ]
 
 export const destinations = [

@@ -1,25 +1,19 @@
 import type { ReactNode } from 'react'
 import PageLayout, { type Crumb } from '../../components/layout/PageLayout'
-import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import BrandMark from './BrandMark'
+import QuickMenu from './QuickMenu'
 
 const home: Crumb[] = [{ label: 'Home', to: '/' }, { label: 'Recharge & Bills', to: '/recharge' }]
 
-const sidebar = (
-  <>
-    <Card title="Bharat Connect">
-      <div className="space-y-3">
-        <Button variant="outline" to="/recharge">Pay Bills</Button>
-        <Button variant="outline" to="/recharge/bills/transactions">Search Transaction</Button>
-        <Button variant="outline" to="/recharge/bills/complaints">Raise Complaint</Button>
-        <Button variant="outline" to="/recharge/bills/complaints/track">Track Complaint</Button>
-      </div>
-    </Card>
+// The Quick Menu sits on the left of every bill page, as on the service pages.
+const menu = (
+  <div className="space-y-4">
+    <QuickMenu />
     <Card title="Pay with care">
       <p className="leading-[1.375rem] text-muted">Check the consumer number before paying. Never share your UPI PIN or banking OTP.</p>
     </Card>
-  </>
+  </div>
 )
 
 interface Props {
@@ -38,18 +32,16 @@ interface Props {
  * 83 x 30 px, sits at the top right of the page on white with optimum visibility.
  */
 export default function BillLayout({ mark = 'bharat-connect', screen, crumbs = [], ...props }: Props) {
-  const banner = mark === 'none' ? undefined : (
-    <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white px-5 py-3">
-      <p className="text-sm font-semibold text-navy">
-        Bharat Connect{screen && <span className="font-normal text-muted"> · {screen}</span>}
-      </p>
+  // Brand rule: the logo sits at the top right of the page, on white.
+  const logo = mark === 'none' ? undefined : (
+    <div className="flex shrink-0 flex-col items-end gap-1 rounded-xl border border-line bg-white px-3 py-2">
       <BrandMark name="bharat-connect" />
+      {screen && <span className="text-[0.625rem] font-medium text-muted">{screen}</span>}
     </div>
   )
   return (
-    // Brand rule: the logos sit on white.
     <div className="[&>div]:bg-white">
-      <PageLayout {...props} banner={banner} crumbs={[...home, ...crumbs]} sidebar={sidebar} />
+      <PageLayout {...props} titleAside={logo} crumbs={[...home, ...crumbs]} menu={menu} />
     </div>
   )
 }

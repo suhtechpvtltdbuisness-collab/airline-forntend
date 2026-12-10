@@ -5,7 +5,8 @@ import Field from '../../components/ui/Field'
 import LiveStatus from '../../components/ui/LiveStatus'
 import type { BillerRow, Category } from '../../lib/bills'
 import { useApi } from '../../lib/useApi'
-import BillLayout from './BillLayout'
+import BrandMark from './BrandMark'
+import ServiceShell from './ServiceShell'
 import Choice from './Choice'
 import Select from './Select'
 import { labelOf } from './serviceCatalog'
@@ -25,8 +26,8 @@ export default function BillersPage() {
   const shown = data?.filter((b) => by === 'category' || b.name.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
-    <BillLayout screen="Selection of Biller" title="Bharat Connect Billers" subtitle="Select your biller from the category, or search by the biller name." crumbs={[{ label: name }]}>
-      <Card title="Select Biller">
+    <ServiceShell service={service} crumbs={[{ label: labelOf(service, name) }]}>
+      <Card step="01" title="Bharat Connect Billers" subtitle="Select your biller from the category, or search by the biller name." aside={<BrandMark name="b-mnemonic" />}>
         <div className="space-y-4">
           <Choice<By> legend="Select by" name="by" value={by} onChange={setBy} options={[
             { value: 'category', label: 'Biller Category' },
@@ -55,6 +56,6 @@ export default function BillersPage() {
           )}
         </div>
       </Card>
-    </BillLayout>
+    </ServiceShell>
   )
 }

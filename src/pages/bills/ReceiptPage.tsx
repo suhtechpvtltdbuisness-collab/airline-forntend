@@ -1,4 +1,4 @@
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Download, Printer } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
@@ -11,6 +11,7 @@ import BillLayout from './BillLayout'
 import BillerLogo from './BillerLogo'
 import BrandMark, { playAssured } from './BrandMark'
 import Rows from './Rows'
+import { downloadReceipt } from './receiptPdf'
 
 const headings: Record<string, [string, string]> = {
   CONFIRMED: ['Payment successful', 'SUCCESS'],
@@ -53,7 +54,7 @@ export default function ReceiptPage() {
 
   // Brand rule: on success the biller logo is top left and B Assured top right, both on white.
   const brandHeader = (label: string, children: ReactNode) => (
-    <Card>
+    <Card className="print-receipt">
       <div className="flex items-start justify-between gap-4 bg-white">
         <BillerLogo name={d?.biller ?? ''} />
         <BrandMark name="b-assured" />
@@ -109,15 +110,36 @@ export default function ReceiptPage() {
             ['Approval number', d.approvalRefNumber],
   ] : []
 
+  const download = async () => {
+    if (!order || !d) return
+    setBusy(true)
+    setFailure('')
+    try {
+      await downloadReceipt({
+        file: `TwoPay-Receipt-${order.providerReference || order.id}`,
+        biller: d.biller,
+        title: 'Bharat Connect – Payment Receipt',
+        note: 'Thank you. We have received your payment. Please quote your B-Connect Transaction ID for any queries about this payment.',
+        rows: receiptRows.map(([label, value]) => [label, typeof value === 'string' || typeof value === 'number' ? String(value) : '']),
+        footer: `Two2Pay · Downloaded on ${dateTime(new Date().toISOString())}${order.isMock ? ' · Test transaction: no bill was paid and no money was charged.' : ''}`,
+      })
+    } catch (problem) { setFailure(errorText(problem)) } finally { setBusy(false) }
+  }
+
   const actions = order && d && (
     <>
           {d.failureReason && <p className="mb-4 font-semibold text-red-600">{d.failureReason}. The refund is pending.</p>}
           {order.isMock && <p className="mb-4 text-xs font-medium text-brand">Test transaction: no bill was paid and no money was charged.</p>}
           <LiveStatus error={failure} />
-          <div className="space-y-3">
+          <div className="space-y-3 print:hidden">
+            {success && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Button onClick={() => window.print()}><Printer aria-hidden className="size-4" /> Print Receipt</Button>
+                <Button disabled={busy} onClick={download}><Download aria-hidden className="size-4" /> Download PDF</Button>
+              </div>
+            )}
             {order.status === 'PENDING_PAYMENT' && <Button to={`/account/orders/${order.id}`}>Complete Payment</Button>}
             {order.status === 'PROCESSING' && <Button disabled={busy} onClick={check}>Check Status</Button>}
-            {success && <Button onClick={() => window.print()}>Print / Download Receipt</Button>}
             {success && <Button variant="outline" to="/recharge">Make Another Payment</Button>}
             {order.providerReference && <Button variant="outline" to={`/recharge/bills/complaints?txn=${order.providerReference}`}>Raise a Complaint</Button>}
           </div>
@@ -130,7 +152,7 @@ export default function ReceiptPage() {
       {order && d && success && brandHeader('Bharat Connect – Payment Receipt', (
         <>
           <p className="mb-4 text-sm text-muted"><strong className="text-navy">Thank you.</strong> We have received your payment. Please quote your B-Connect Transaction ID for any queries about this payment.</p>
-          <Rows rows={receiptRows} />
+          <Rows rows={receiptRows} compact />
           {actions}
         </>
       ))}
