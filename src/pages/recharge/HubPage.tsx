@@ -24,11 +24,14 @@ export default function HubPage() {
   })).filter((section) => section.items.length)
 
   return (
-    <BillLayout title="Recharge & pay bills in seconds" subtitle="Your everyday essentials, all in one convenient place.">
+    <BillLayout screen="Bill Categories" title="Recharge & pay bills in seconds" subtitle="Your everyday essentials, all in one convenient place.">
       <Card>
-        <div className="flex items-center gap-3">
-          <BrandMark name="b-mnemonic" />
-          <h2 className="text-xl/7 font-semibold text-navy">Bill Payment</h2>
+        <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center gap-1">
+            <BrandMark name="b-mnemonic" />
+            <span className="text-xs font-semibold text-navy">Bill Payment</span>
+          </div>
+          <h2 className="text-xl/7 font-semibold text-navy">All Bharat Connect categories</h2>
         </div>
         <label className="mt-4 flex items-center gap-3 rounded-2xl border border-[#e3e9f7] bg-[#f4f7ff] px-5 py-3.5 focus-within:border-brand">
           <Search aria-hidden className="size-5 text-muted" />

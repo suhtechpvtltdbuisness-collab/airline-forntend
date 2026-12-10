@@ -1,6 +1,6 @@
 import {
-  Briefcase, Building2, Bus, Cable, Clapperboard, CreditCard, Droplet, FileWarning, Flame, Fuel, Gauge, GraduationCap,
-  HandCoins, HeartHandshake, House, KeyRound, Landmark, PiggyBank, Phone, PlugZap, ShieldCheck, Smartphone, Truck, Tv, Users,
+  ArrowLeftRight, Briefcase, Building2, Bus, Cable, Clapperboard, CreditCard, Droplet, FileWarning, Flame, Fuel, Gauge, GraduationCap,
+  HandCoins, HeartHandshake, House, KeyRound, Landmark, Phone, PlugZap, ShieldCheck, Smartphone, Truck, Tv, Users,
   type LucideIcon,
 } from 'lucide-react'
 import type { ComponentType, SVGProps } from 'react'
@@ -20,11 +20,11 @@ const TINTS: Record<Tint, string> = {
 
 /** How each Bharat Connect category looks. The id is the category id the server sends. */
 export const SERVICES: Record<string, { label: string; icon: Icon; tint: Tint }> = {
-  'mobile-prepaid': { label: 'Mobile Recharge', icon: PhoneIcon, tint: 'green' },
-  'mobile-postpaid': { label: 'Mobile Postpaid', icon: Smartphone, tint: 'blue' },
+  'mobile-prepaid': { label: 'Mobile Prepaid', icon: PhoneIcon, tint: 'green' },
+  postpaid: { label: 'Mobile Postpaid', icon: Smartphone, tint: 'blue' },
   dth: { label: 'DTH', icon: Tv, tint: 'amber' },
-  broadband: { label: 'Broadband', icon: WifiIcon, tint: 'blue' },
-  landline: { label: 'Landline', icon: Phone, tint: 'navy' },
+  broadband: { label: 'Broadband Postpaid', icon: WifiIcon, tint: 'blue' },
+  landline: { label: 'Landline Postpaid', icon: Phone, tint: 'navy' },
   'cable-tv': { label: 'Cable TV', icon: Cable, tint: 'navy' },
   subscription: { label: 'Subscription', icon: Clapperboard, tint: 'amber' },
   electricity: { label: 'Electricity', icon: BoltIcon, tint: 'amber' },
@@ -32,21 +32,21 @@ export const SERVICES: Record<string, { label: string; icon: Icon; tint: Tint }>
   gas: { label: 'Gas', icon: Flame, tint: 'amber' },
   'lpg-gas': { label: 'LPG Gas', icon: Fuel, tint: 'green' },
   'prepaid-meter': { label: 'Prepaid Meter', icon: Gauge, tint: 'green' },
-  fastag: { label: 'FASTag', icon: CarIcon, tint: 'navy' },
+  fastag: { label: 'Fastag', icon: CarIcon, tint: 'navy' },
   'ncmc-recharge': { label: 'NCMC Recharge', icon: Bus, tint: 'blue' },
   'ev-recharge': { label: 'EV Recharge', icon: PlugZap, tint: 'green' },
-  'fleet-card-recharge': { label: 'Fleet Card', icon: Truck, tint: 'amber' },
+  'fleet-card-recharge': { label: 'Fleet Card Recharge', icon: Truck, tint: 'amber' },
   echallan: { label: 'eChallan', icon: FileWarning, tint: 'navy' },
   'credit-card': { label: 'Credit Card', icon: CreditCard, tint: 'blue' },
-  'loan-repayment': { label: 'Loan EMI', icon: Landmark, tint: 'navy' },
+  'loan-repayment': { label: 'Loan Repayment', icon: Landmark, tint: 'navy' },
   insurance: { label: 'Insurance', icon: ShieldCheck, tint: 'green' },
-  'recurring-deposit': { label: 'Recurring Deposit', icon: PiggyBank, tint: 'amber' },
-  'national-pension-system': { label: 'National Pension', icon: HandCoins, tint: 'blue' },
+  forex: { label: 'Forex', icon: ArrowLeftRight, tint: 'amber' },
+  'national-pension-system': { label: 'National Pension System', icon: HandCoins, tint: 'blue' },
   'housing-society': { label: 'Housing Society', icon: House, tint: 'green' },
-  rental: { label: 'Rent', icon: KeyRound, tint: 'navy' },
-  'municipal-taxes': { label: 'Municipal Tax', icon: Building2, tint: 'amber' },
+  rental: { label: 'Rental', icon: KeyRound, tint: 'navy' },
+  'municipal-taxes': { label: 'Municipal Taxes', icon: Building2, tint: 'amber' },
   'municipal-services': { label: 'Municipal Services', icon: Building2, tint: 'blue' },
-  'clubs-and-associations': { label: 'Clubs & Associations', icon: Users, tint: 'green' },
+  'clubs-and-associations': { label: 'Clubs and Associations', icon: Users, tint: 'green' },
   'education-fees': { label: 'Education Fees', icon: GraduationCap, tint: 'blue' },
   donation: { label: 'Donation', icon: HeartHandshake, tint: 'amber' },
   'agent-collection': { label: 'Agent Collection', icon: Briefcase, tint: 'green' },
@@ -54,10 +54,10 @@ export const SERVICES: Record<string, { label: string; icon: Icon; tint: Tint }>
 
 /** The hub shows services in these groups; a category the server adds later lands in "More services". */
 export const GROUPS: { title: string; ids: string[] }[] = [
-  { title: 'Mobile, DTH & Internet', ids: ['mobile-prepaid', 'mobile-postpaid', 'dth', 'broadband', 'landline', 'cable-tv', 'subscription'] },
+  { title: 'Mobile, DTH & Internet', ids: ['mobile-prepaid', 'postpaid', 'dth', 'broadband', 'landline', 'cable-tv', 'subscription'] },
   { title: 'Utilities', ids: ['electricity', 'water', 'gas', 'lpg-gas', 'prepaid-meter'] },
   { title: 'Travel & Transport', ids: ['fastag', 'ncmc-recharge', 'ev-recharge', 'fleet-card-recharge', 'echallan'] },
-  { title: 'Finance & Insurance', ids: ['credit-card', 'loan-repayment', 'insurance', 'recurring-deposit', 'national-pension-system'] },
+  { title: 'Finance & Insurance', ids: ['credit-card', 'loan-repayment', 'insurance', 'forex', 'national-pension-system'] },
   { title: 'Home, Society & Taxes', ids: ['housing-society', 'rental', 'municipal-taxes', 'municipal-services', 'clubs-and-associations'] },
   { title: 'Education & More', ids: ['education-fees', 'donation', 'agent-collection'] },
 ]

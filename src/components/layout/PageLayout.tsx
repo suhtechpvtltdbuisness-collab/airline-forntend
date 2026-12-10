@@ -14,14 +14,17 @@ export interface PageLayoutProps {
   subtitle: string
   steps?: string[]
   menu?: ReactNode
+  /** A full width strip above the breadcrumbs. */
+  banner?: ReactNode
   sidebar?: ReactNode
   children: ReactNode
 }
 
-export default function PageLayout({ crumbs, accentCrumbs, title, subtitle, steps, menu, sidebar, children }: PageLayoutProps) {
+export default function PageLayout({ crumbs, accentCrumbs, title, subtitle, steps, menu, banner, sidebar, children }: PageLayoutProps) {
   return (
     <div className="bg-soft">
       <div className={cn('mx-auto max-w-[90rem] px-4 lg:px-18', crumbs ? 'pt-10 pb-15' : 'pt-11 pb-18')}>
+        {banner}
         {crumbs && (
           <nav className={cn('mb-5 flex flex-wrap text-xs font-medium uppercase', accentCrumbs ? 'gap-1 text-brand' : 'gap-2 text-muted')}>
             {crumbs.map(({ label, to }, index) => (

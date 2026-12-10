@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { CircleCheck } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -7,7 +8,8 @@ import { customerClient, errorText } from '../../lib/api'
 import { dateTime, money, type BillOrder } from '../../lib/bills'
 import { useApi } from '../../lib/useApi'
 import BillLayout from './BillLayout'
-import { playAssured } from './BrandMark'
+import BillerLogo from './BillerLogo'
+import BrandMark, { playAssured } from './BrandMark'
 import Rows from './Rows'
 
 const headings: Record<string, [string, string]> = {
@@ -28,6 +30,8 @@ export default function ReceiptPage() {
   // Either a test payment just now, or the return from CCAvenue.
   const justPaid = Boolean((location.state as { justPaid?: boolean } | null)?.justPaid) || location.search === '?payment=success'
   const success = order?.status === 'CONFIRMED'
+  // Straight after paying, the confirmation screen comes first; the receipt is one click away.
+  const [confirmation, setConfirmation] = useState(justPaid)
   useEffect(() => {
     if (!success || !justPaid) return
     playAssured()
@@ -47,18 +51,49 @@ export default function ReceiptPage() {
   const [heading, state] = headings[order?.status ?? ''] ?? ['Bill payment', order?.status ?? '']
   const d = order?.details
 
-  return (
-    <BillLayout title={heading} subtitle="Your bill payment receipt." mark={success ? 'b-assured' : 'bharat-connect'}>
-      {!order && <LiveStatus loading={!error} error={error} />}
-      {order && d && (
-        <Card title="Payment receipt">
-          <Rows rows={[
+  // Brand rule: on success the biller logo is top left and B Assured top right, both on white.
+  const brandHeader = (label: string, children: ReactNode) => (
+    <Card>
+      <div className="flex items-start justify-between gap-4 bg-white">
+        <BillerLogo name={d?.biller ?? ''} />
+        <BrandMark name="b-assured" />
+      </div>
+      <h2 className="mt-2 mb-4 text-xl/7 font-semibold text-navy">{label}</h2>
+      {children}
+    </Card>
+  )
+
+  if (order && d && success && confirmation) {
+    return (
+      <BillLayout title="Payment successful" subtitle="Your bill payment is complete." mark="none">
+        {brandHeader('Bharat Connect – Payment Confirmation', (
+          <>
+            <div className="mb-6 flex flex-col items-center gap-3 text-center" role="status">
+              <CircleCheck aria-hidden className="size-20 text-brand" strokeWidth={1.5} />
+              <p className="rounded-full bg-brand px-6 py-2 text-lg font-bold tracking-wide text-white">PAYMENT SUCCESSFUL</p>
+            </div>
+            <Rows rows={[
+              ['B-Connect Transaction ID', order.providerReference],
+              ['Biller name', d.biller],
+              ['Customer number', d.consumerNumber],
+              ['Total amount', money(order.payablePaise)],
+              ['Transaction date and time', d.txnAt ? dateTime(d.txnAt) : ''],
+            ]} />
+            {order.isMock && <p className="mb-4 text-xs font-medium text-brand">Test transaction: no bill was paid and no money was charged.</p>}
+            <Button onClick={() => setConfirmation(false)}>View Receipt</Button>
+          </>
+        ))}
+      </BillLayout>
+    )
+  }
+
+  const receiptRows: [string, ReactNode][] = order && d ? [
             ['B-Connect Transaction ID', order.providerReference],
             ['Biller ID', d.billerId],
             ['Biller name', d.biller],
             ['Customer name', d.customerName],
             ['Customer number', d.consumerNumber],
-            ['Customer mobile', d.mobile],
+            ['Registered mobile number', d.mobile],
             ['Bill date', d.billDate],
             ['Bill period', d.billPeriod],
             ['Bill number', d.billNumber],
@@ -72,18 +107,34 @@ export default function ReceiptPage() {
             ['Payment mode', d.paymentMode],
             ['Transaction status', state],
             ['Approval number', d.approvalRefNumber],
-          ]} />
+  ] : []
+
+  const actions = order && d && (
+    <>
           {d.failureReason && <p className="mb-4 font-semibold text-red-600">{d.failureReason}. The refund is pending.</p>}
           {order.isMock && <p className="mb-4 text-xs font-medium text-brand">Test transaction: no bill was paid and no money was charged.</p>}
           <LiveStatus error={failure} />
           <div className="space-y-3">
             {order.status === 'PENDING_PAYMENT' && <Button to={`/account/orders/${order.id}`}>Complete Payment</Button>}
             {order.status === 'PROCESSING' && <Button disabled={busy} onClick={check}>Check Status</Button>}
-            {success && <Button onClick={() => window.print()}>Download Receipt</Button>}
+            {success && <Button onClick={() => window.print()}>Print / Download Receipt</Button>}
+            {success && <Button variant="outline" to="/recharge">Make Another Payment</Button>}
             {order.providerReference && <Button variant="outline" to={`/recharge/bills/complaints?txn=${order.providerReference}`}>Raise a Complaint</Button>}
           </div>
-        </Card>
-      )}
+    </>
+  )
+
+  return (
+    <BillLayout screen="Payment Receipt" title={heading} subtitle="Your bill payment receipt." mark={success ? 'none' : 'bharat-connect'}>
+      {!order && <LiveStatus loading={!error} error={error} />}
+      {order && d && success && brandHeader('Bharat Connect – Payment Receipt', (
+        <>
+          <p className="mb-4 text-sm text-muted"><strong className="text-navy">Thank you.</strong> We have received your payment. Please quote your B-Connect Transaction ID for any queries about this payment.</p>
+          <Rows rows={receiptRows} />
+          {actions}
+        </>
+      ))}
+      {order && d && !success && <Card title="Payment receipt"><Rows rows={receiptRows} />{actions}</Card>}
     </BillLayout>
   )
 }

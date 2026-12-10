@@ -8,10 +8,12 @@ const home: Crumb[] = [{ label: 'Home', to: '/' }, { label: 'Recharge & Bills', 
 
 const sidebar = (
   <>
-    <Card title="Your bill payments">
+    <Card title="Bharat Connect">
       <div className="space-y-3">
+        <Button variant="outline" to="/recharge">Pay Bills</Button>
         <Button variant="outline" to="/recharge/bills/transactions">Search Transaction</Button>
-        <Button variant="outline" to="/recharge/bills/complaints">Raise or Track Complaint</Button>
+        <Button variant="outline" to="/recharge/bills/complaints">Raise Complaint</Button>
+        <Button variant="outline" to="/recharge/bills/complaints/track">Track Complaint</Button>
       </div>
     </Card>
     <Card title="Pay with care">
@@ -20,15 +22,34 @@ const sidebar = (
   </>
 )
 
-interface Props { title: string; subtitle: string; mark?: 'bharat-connect' | 'b-assured'; crumbs?: Crumb[]; children: ReactNode }
+interface Props {
+  title: string
+  subtitle: string
+  /** The screen's name in the Bharat Connect strip, such as "Selection of Biller". */
+  screen?: string
+  /** 'none' on the success and receipt screens, which carry the biller logo and B Assured instead. */
+  mark?: 'bharat-connect' | 'none'
+  crumbs?: Crumb[]
+  children: ReactNode
+}
 
-/** Every bill page: the brand logo stays fixed at the top right. */
-export default function BillLayout({ mark = 'bharat-connect', crumbs = [], ...props }: Props) {
+/**
+ * Every bill page. Brand rule (Bharat Connect partner guidelines, stage 2): the horizontal logo,
+ * 83 x 30 px, sits at the top right of the page on white with optimum visibility.
+ */
+export default function BillLayout({ mark = 'bharat-connect', screen, crumbs = [], ...props }: Props) {
+  const banner = mark === 'none' ? undefined : (
+    <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white px-5 py-3">
+      <p className="text-sm font-semibold text-navy">
+        Bharat Connect{screen && <span className="font-normal text-muted"> · {screen}</span>}
+      </p>
+      <BrandMark name="bharat-connect" />
+    </div>
+  )
   return (
     // Brand rule: the logos sit on white.
-    <div className="relative [&>div:last-child]:bg-white">
-      <div className="absolute top-3 right-4 z-10 lg:right-20"><BrandMark name={mark} /></div>
-      <PageLayout {...props} crumbs={[...home, ...crumbs]} sidebar={sidebar} />
+    <div className="[&>div]:bg-white">
+      <PageLayout {...props} banner={banner} crumbs={[...home, ...crumbs]} sidebar={sidebar} />
     </div>
   )
 }

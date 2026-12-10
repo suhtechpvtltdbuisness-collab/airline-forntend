@@ -24,7 +24,7 @@ export default function PayPage() {
   const crumbs = [{ label: biller?.categoryName ?? 'Billers', to: `/recharge/${service}` }]
 
   return (
-    <BillLayout title={biller?.name ?? 'Pay your bill'} subtitle="Enter the details exactly as printed on your bill." crumbs={crumbs}>
+    <BillLayout screen="Bill Fetch & Payment" title={biller?.name ?? 'Pay your bill'} subtitle="Enter the details exactly as printed on your bill." crumbs={crumbs}>
       {!biller && <LiveStatus loading={!error} error={error} />}
       {biller && <PayForm key={biller.id} biller={biller} path={path} />}
     </BillLayout>
@@ -110,8 +110,9 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
 
   if (order) {
     return (
-      <Card title="Confirm and pay">
+      <Card title="Bill Payment">
         <Rows rows={[
+          ['Biller category', biller.categoryName],
           ['Biller', order.details.biller],
           ['Customer number', order.details.consumerNumber],
           ['Bill amount', money(order.details.payAmountPaise)],
@@ -121,7 +122,10 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
           ['Payment mode', order.details.paymentMode],
         ]} />
         <LiveStatus error={error} />
-        <Button disabled={busy} onClick={pay}>Pay {money(order.payablePaise)}</Button>
+        <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+          <Button disabled={busy} onClick={pay}>Confirm & Pay {money(order.payablePaise)}</Button>
+          <Button variant="outline" disabled={busy} onClick={() => setOrder(null)}>Edit</Button>
+        </div>
         {order.isMock && <p className="mt-3 text-xs font-medium text-brand">Test mode: no real bill is paid.</p>}
       </Card>
     )
@@ -131,8 +135,9 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
 
   return (
     <>
-      <Card title="Consumer details">
+      <Card title={canFetch ? 'Get Bill Details' : 'Consumer details'}>
         <form onSubmit={direct && !mustValidate ? create : check} id="details" className="space-y-4">
+          <Rows rows={[['Biller category', biller.categoryName], ['Biller name', biller.name]]} />
           {biller.inputs.map((input) => input.options.length ? (
             <Select key={input.name} label={input.name} required={!input.optional} value={values[input.name] ?? ''} onChange={(event) => { reset(); setValues({ ...values, [input.name]: event.target.value }) }}>
               <option value="">Select</option>
@@ -144,7 +149,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
           ))}
           {/* A recharge needs one number. The payer's own number goes with it silently. */}
           {biller.category !== 'mobile-prepaid' && (
-            <Field label="Customer mobile number" type="tel" required value={number} onChange={(event) => { reset(); setMobile(event.target.value) }} />
+            <Field label="Mobile Number for SMS" type="tel" required value={number} onChange={(event) => { reset(); setMobile(event.target.value) }} />
           )}
           {status !== 'authed' && <Button to="/login">Sign in to continue</Button>}
           {status === 'authed' && !(direct && !mustValidate) && (
@@ -167,6 +172,8 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
             ['Bill number', bill.billNumber],
             ['Due date', bill.dueDate],
             ['Bill amount', money(bill.amountPaise)],
+            ['Customer convenience fee (CCF)', money(bill.convenienceFeePaise)],
+            ['Total amount', money(payAmount + bill.convenienceFeePaise)],
           ]} />
           {bill.amountOptions.length > 0 && (
             <fieldset className="space-y-2">

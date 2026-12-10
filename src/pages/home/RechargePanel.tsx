@@ -21,7 +21,14 @@ export default function RechargePanel({ category, number, onCategory, onNumber }
   return (
     <div className="space-y-5 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2 sm:pl-2">
-        <p className="text-sm text-muted"><span className="mr-3 font-semibold text-brand">Everyday essentials, made easy</span>Recharge · Bills · More</p>
+        <div className="flex items-center gap-4">
+          {/* Brand rule: the B mnemonic, with "Bill Payment" under it, opens the page listing every category. */}
+          <Link to="/recharge" aria-label="Bill Payment: see all categories" className="flex flex-col items-center gap-1 rounded-xl bg-white px-2 py-1">
+            <BrandMark name="b-mnemonic" />
+            <span className="text-xs font-semibold text-navy">Bill Payment</span>
+          </Link>
+          <p className="text-sm text-muted"><span className="mr-3 font-semibold text-brand">Everyday essentials, made easy</span>Recharge · Bills · More</p>
+        </div>
         <div className="flex items-center gap-4">
           <Link to="/recharge" className="text-sm font-semibold text-brand hover:underline">View all services →</Link>
           <BrandMark name="bharat-connect" />

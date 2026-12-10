@@ -1,6 +1,7 @@
 import { Navigate, Route } from 'react-router-dom'
 import RequireAuth from '../components/layout/RequireAuth'
 import BillersPage from '../pages/bills/BillersPage'
+import ComplaintTrackPage from '../pages/bills/ComplaintTrackPage'
 import ComplaintsPage from '../pages/bills/ComplaintsPage'
 import PayPage from '../pages/bills/PayPage'
 import ReceiptPage from '../pages/bills/ReceiptPage'
@@ -16,6 +17,7 @@ export const rechargeRoutes = (
       <Route path="receipt/:id" element={<ReceiptPage />} />
       <Route path="transactions" element={<TransactionsPage />} />
       <Route path="complaints" element={<ComplaintsPage />} />
+      <Route path="complaints/track" element={<ComplaintTrackPage />} />
     </Route>
     <Route path=":service" element={<BillersPage />} />
     <Route path=":service/:billerId" element={<PayPage />} />
