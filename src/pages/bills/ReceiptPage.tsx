@@ -8,7 +8,7 @@ import { customerClient, errorText } from '../../lib/api'
 import { dateTime, money, type BillOrder } from '../../lib/bills'
 import { useApi } from '../../lib/useApi'
 import BillLayout from './BillLayout'
-import BillerLogo from './BillerLogo'
+import BillerLogo, { billerLogoSrc } from './BillerLogo'
 import BrandMark, { playAssured } from './BrandMark'
 import Rows from './Rows'
 import { downloadReceipt } from './receiptPdf'
@@ -56,7 +56,7 @@ export default function ReceiptPage() {
   const brandHeader = (label: string, children: ReactNode) => (
     <Card className="print-receipt">
       <div className="flex items-start justify-between gap-4 bg-white">
-        <BillerLogo name={d?.biller ?? ''} />
+        <BillerLogo id={d?.billerId ?? ''} name={d?.biller ?? ''} />
         <BrandMark name="b-assured" />
       </div>
       <h2 className="mt-2 mb-4 text-xl/7 font-semibold text-navy">{label}</h2>
@@ -118,6 +118,7 @@ export default function ReceiptPage() {
       await downloadReceipt({
         file: `TwoPay-Receipt-${order.providerReference || order.id}`,
         biller: d.biller,
+        billerLogo: billerLogoSrc(d.billerId),
         title: 'Bharat Connect – Payment Receipt',
         note: 'Thank you. We have received your payment. Please quote your B-Connect Transaction ID for any queries about this payment.',
         rows: receiptRows.map(([label, value]) => [label, typeof value === 'string' || typeof value === 'number' ? String(value) : '']),

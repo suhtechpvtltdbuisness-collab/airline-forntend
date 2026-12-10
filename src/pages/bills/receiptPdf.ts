@@ -4,6 +4,8 @@ interface Receipt {
   /** The file name without .pdf. */
   file: string
   biller: string
+  /** The biller's logo file, when it has been added; else its initials are drawn. */
+  billerLogo?: string
   title: string
   note: string
   rows: [string, string][]
@@ -50,14 +52,24 @@ async function draw(receipt: Receipt) {
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, W, H)
 
-  // Biller logo: its initials on a fixed colour, with the name beside it.
-  const initials = receipt.biller.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '₹'
-  ctx.fillStyle = COLOURS[[...receipt.biller].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COLOURS.length]
-  ctx.beginPath(); ctx.arc(PAD + 40, 130, 40, 0, Math.PI * 2); ctx.fill()
-  ctx.fillStyle = '#fff'; ctx.font = font(700, 30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.fillText(initials, PAD + 40, 131)
-  ctx.fillStyle = NAVY; ctx.font = font(600, 30); ctx.textAlign = 'left'
-  ctx.fillText(receipt.biller, PAD + 100, 131)
+  // Biller logo top left: the biller's own file, 80 px high here (40 px on screen), else its initials.
+  // The name sits beside it.
+  let nameX = PAD + 100
+  const logo = receipt.billerLogo ? await image(receipt.billerLogo).catch(() => null) : null
+  if (logo) {
+    const h = 80, w = Math.min(320, (logo.naturalWidth / logo.naturalHeight) * h)
+    ctx.drawImage(logo, PAD, 90, w, Math.min(h, (logo.naturalHeight / logo.naturalWidth) * w))
+    nameX = PAD + w + 20
+  } else {
+    const initials = receipt.biller.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '₹'
+    ctx.fillStyle = COLOURS[[...receipt.biller].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COLOURS.length]
+    ctx.beginPath(); ctx.arc(PAD + 40, 130, 40, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = '#fff'; ctx.font = font(700, 30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+    ctx.fillText(initials, PAD + 40, 131)
+  }
+  ctx.fillStyle = NAVY; ctx.font = font(600, 30); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'
+  // Keeps the name clear of B Assured on the right.
+  ctx.fillText(wrap(ctx, receipt.biller, W - PAD - 280 - nameX)[0] ?? '', nameX, 131)
 
   // B Assured, 130 x 120 in its fixed ratio.
   const assured = logoSrc('b-assured')
