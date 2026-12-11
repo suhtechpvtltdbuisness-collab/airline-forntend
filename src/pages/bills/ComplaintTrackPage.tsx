@@ -48,7 +48,7 @@ export default function ComplaintTrackPage() {
       {tracked && (
         <Card title="Complaint status">
           <div role="status">
-            <Rows rows={[['Complaint Assigned', tracked.assignedTo], ['Complaint ID', tracked.complaintId], ['Complaint Status', tracked.status]]} />
+            <Rows rows={[['Complaint Assigned', tracked.assignedTo], ['Complaint ID', tracked.complaintId], ['Complaint Reason', tracked.disposition], ['Complaint Status', tracked.status]]} />
           </div>
         </Card>
       )}

@@ -57,7 +57,7 @@ export interface BillOrder {
     failureReason?: string
   }
 }
-export interface Complaint { complaintId: string; txnRefId: string; disposition: string; status: string; assignedTo: string | null; remarks: string | null; createdAt: string }
+export interface Complaint { complaintId: string; txnRefId: string | null; disposition: string; status: string; assignedTo: string | null; remarks: string | null; createdAt: string }
 export interface Transaction { orderId: string; agentId: string; amountPaise: number; billerName: string; txnDate: string; txnRefId: string | null; txnStatus: string }
 
 export const money = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`

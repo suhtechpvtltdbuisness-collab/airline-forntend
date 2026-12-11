@@ -58,12 +58,14 @@ export default function ReceiptPage() {
 
   // Brand rule: on success the biller logo is top left and B Assured top right, both on white.
   const brandHeader = (label: string, children: ReactNode) => (
-    <Card className="print-receipt">
-      <div className="flex items-start justify-between gap-4 bg-white">
-        <BillerLogo id={d?.billerId ?? ''} name={d?.biller ?? ''} />
-        <BrandMark name="b-assured" />
+    <Card className="print-receipt p-5!">
+      <div className="mb-3 flex items-start justify-between gap-4 bg-white">
+        <div className="min-w-0 space-y-3">
+          <BillerLogo id={d?.billerId ?? ''} name={d?.biller ?? ''} />
+          <h2 className="text-xl/7 font-semibold text-navy">{label}</h2>
+        </div>
+        <BrandMark name="b-assured" small />
       </div>
-      <h2 className="mt-2 mb-4 text-xl/7 font-semibold text-navy">{label}</h2>
       {children}
     </Card>
   )
@@ -87,9 +89,9 @@ export default function ReceiptPage() {
       <BillLayout title="Payment successful" subtitle="Your bill payment is complete." mark="none">
         {brandHeader('Bharat Connect – Payment Confirmation', (
           <>
-            <div className="mb-6 flex flex-col items-center gap-3 text-center" role="status">
-              <CircleCheck aria-hidden className="size-20 text-brand" strokeWidth={1.5} />
-              <p className="rounded-full bg-brand px-6 py-2 text-lg font-bold tracking-wide text-white">PAYMENT SUCCESSFUL</p>
+            <div className="mb-4 flex flex-col items-center gap-2 text-center" role="status">
+              <CircleCheck aria-hidden className="size-14 text-brand" strokeWidth={1.5} />
+              <p className="rounded-full bg-brand px-5 py-1.5 text-base font-bold tracking-wide text-white">PAYMENT SUCCESSFUL</p>
             </div>
             <Rows rows={[
               ['B-Connect Transaction ID', order.providerReference],

@@ -10,8 +10,11 @@ import { customerClient, errorText } from '../../lib/api'
 import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDetail, type Plan } from '../../lib/bills'
 import { payWithGateway } from '../../lib/pay'
 import { useApi } from '../../lib/useApi'
-import { inr } from '../../utils/format'
+import { cn, inr } from '../../utils/format'
 import ServiceShell from './ServiceShell'
+
+// At extra-large widths the steps and the summary are side by side and each scrolls by itself.
+const wide = 'xl:-mx-1 xl:h-full xl:overflow-y-auto xl:overscroll-contain xl:px-1 xl:pb-2'
 import PlanPicker from './PlanPicker'
 import Rows from './Rows'
 import Select from './Select'
@@ -118,7 +121,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
   const fee = order?.details.convenienceFeePaise ?? bill?.convenienceFeePaise
   const summaryAmount = order ? order.details.payAmountPaise : payAmount
   const summary = (
-    <aside className="card overflow-hidden bg-white xl:sticky xl:top-4">
+    <aside className="card overflow-hidden bg-white">
       <header className="flex items-center gap-4 border-b border-line px-6 py-5">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-brand/20 bg-brand/10 text-brand"><ReceiptText aria-hidden className="size-6" /></span>
         <div>
@@ -154,9 +157,9 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
     </aside>
   )
   const withSummary = (main: ReactNode) => (
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-      <div className="min-w-0 space-y-4">{main}</div>
-      {summary}
+    <div className="grid items-start gap-4 xl:h-full xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className={cn(wide, 'min-w-0 space-y-4')}>{main}</div>
+      <div className={wide}>{summary}</div>
     </div>
   )
 

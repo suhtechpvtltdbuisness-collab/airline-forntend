@@ -53,7 +53,7 @@ export default function PlanPicker({ plans, error, value, onChange }: Props) {
           </div>
 
           {!shown.length && <p className="text-muted">No plan matches your search.</p>}
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div tabIndex={0} aria-label="Plans" className="grid max-h-[26rem] gap-3 overflow-y-auto p-1 sm:grid-cols-2">
             {shown.map((plan) => {
               const chosen = plan.id === value
               return (

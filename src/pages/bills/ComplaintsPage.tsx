@@ -71,13 +71,14 @@ export default function ComplaintsPage() {
 
   return (
     <BillLayout screen="Raise Complaint" title="Complaint Registration" subtitle="Raise a complaint about a bill payment.">
-      <Card title="Bharat Connect – Raise Complaint">
-        <form onSubmit={register} className="space-y-5">
+      <Card title="Bharat Connect – Raise Complaint" className="p-5!">
+        {/* Tighter than the shared form styles: shorter boxes and buttons, smaller gaps. */}
+        <form onSubmit={register} className="space-y-3 [&_.h-13]:h-11 [&_.h-20]:h-16 [&_.h-20]:py-2 [&_.py-3]:py-2 [&_.space-y-4]:space-y-3 [&_.gap-4]:gap-3">
           <Choice legend="Type of complaint" name="complaintType" value="Transaction" options={[{ value: 'Transaction', label: 'Transaction' }]} />
           <Field label="B-Connect Transaction ID (received in the payment response)" name="txnRefId" value={txnRefId} onChange={(event) => setTxnRefId(event.target.value)} required minLength={12} maxLength={20} pattern="[A-Za-z0-9]{12,20}" />
           <OrDivider />
           <div>
-            <p className="mb-3 text-sm font-semibold text-navy">Mobile number and date range <span className="font-normal text-muted">(an OTP is sent to the number)</span></p>
+            <p className="mb-2 text-sm font-semibold text-navy">Mobile number and date range <span className="font-normal text-muted">(an OTP is sent to the number)</span></p>
             {!lookup && <MobileLookup action="Find transactions" onVerified={found} />}
             {payments && (payments.length ? (
               <fieldset className="space-y-2">
