@@ -8,8 +8,8 @@ export default function BusPaymentPage() {
   return (
     <BusLayout title="Secure bus payment" subtitle="Complete payment on the hosted CCAvenue page.">
       <HostedPayment heading="Pay ₹944 securely" next="/buses/ticket" back="/buses/review">
-        <p>Merchant: TWO2PAY PRIVATE LIMITED<br />Reference: {busBookingId}<br />Seat: {seat} · Delhi → Jaipur</p>
-        <p className="text-muted">CCAvenue presents available payment methods. Never share a card CVV, UPI PIN or banking OTP with Two2Pay support.</p>
+        <p>Merchant: TwoPay PRIVATE LIMITED<br />Reference: {busBookingId}<br />Seat: {seat} · Delhi → Jaipur</p>
+        <p className="text-muted">CCAvenue presents available payment methods. Never share a card CVV, UPI PIN or banking OTP with TwoPay support.</p>
       </HostedPayment>
     </BusLayout>
   )

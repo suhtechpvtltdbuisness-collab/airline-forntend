@@ -9,7 +9,7 @@ function Frame({ title, subtitle, onSubmit, children }: { title: string; subtitl
   return (
     <div className="grid min-h-screen place-items-center bg-navy p-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-8 shadow-xl">
-        <img src={logo} alt="Two2Pay" className="mx-auto h-20 w-auto" />
+        <img src={logo} alt="TwoPay" className="mx-auto h-20 w-auto" />
         <div className="text-center"><h1 className="text-2xl font-bold text-navy">{title}</h1><p className="text-sm text-muted">{subtitle}</p></div>
         {children}
       </form>
@@ -29,7 +29,7 @@ export function AdminLogin() {
     void run(async () => { await login({ email: String(form.get('email')), password: String(form.get('password')) }); navigate(from, { replace: true }) })
   }
   return (
-    <Frame title="Admin sign in" subtitle="Two2Pay administration" onSubmit={submit}>
+    <Frame title="Admin sign in" subtitle="TwoPay administration" onSubmit={submit}>
       {error && <Notice>{error}</Notice>}
       <Input label="Email" name="email" type="email" autoComplete="username" required autoFocus />
       <Input label="Password" name="password" type="password" autoComplete="current-password" required />

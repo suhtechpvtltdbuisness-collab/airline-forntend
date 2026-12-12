@@ -31,7 +31,7 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen bg-soft lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className={cn('bg-navy text-white lg:block', menu ? 'block' : 'hidden')}>
-        <div className="flex h-16 items-center px-5"><Link to="/admin"><img src={logo} alt="Two2Pay admin" className="h-12 w-auto" /></Link></div>
+        <div className="flex h-16 items-center px-5"><Link to="/admin"><img src={logo} alt="TwoPay admin" className="h-12 w-auto" /></Link></div>
         <nav className="grid gap-1 px-3 pb-4 text-sm font-semibold">
           {nav.filter((item) => !item.perm || can(user, item.perm)).map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} onClick={() => setMenu(false)} className={({ isActive }) => cn('rounded-lg px-3 py-2', isActive ? 'bg-white/15 text-sun' : 'text-white/85 hover:bg-white/10')}>{item.label}</NavLink>

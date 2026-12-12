@@ -46,7 +46,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-5 border-t border-white/10 pt-6 text-xs font-medium">
-          <p className="text-white/70">© 2026 Two2Pay Private Limited. All Rights Reserved.</p>
+          <p className="text-white/70">© 2026 TwoPay Private Limited. All Rights Reserved.</p>
           <div className="flex items-center gap-4">
             <ul className="flex gap-3">
               {socials.map(({ name, icon }) => (
@@ -63,7 +63,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <p aria-hidden className="footer-word pointer-events-none text-center font-black select-none">TWO2PAY</p>
+      <p aria-hidden className="footer-word pointer-events-none text-center font-black select-none">TwoPay</p>
     </footer>
   )
 }

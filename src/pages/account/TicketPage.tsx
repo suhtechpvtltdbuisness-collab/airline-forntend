@@ -8,7 +8,7 @@ export default function TicketPage() {
   const { roundTrip, bookingId, pnr, total } = useTrip()
   return (
     <AccountLayout trail title="Your flight ticket" subtitle="A copy of your confirmed itinerary.">
-      <Card title="E-TICKET · TWO2PAY PRIVATE LIMITED">
+      <Card title="E-TICKET · TwoPay PRIVATE LIMITED">
         <p className="text-[1.75rem]/9 font-bold text-brand">CONFIRMED · PNR {pnr}</p>
         <p className="my-4 text-xl/7 font-semibold text-navy">
           New Delhi (DEL) → Mumbai (BOM)<br />05 December 2026 · 08:00 → 10:10<br />IndiGo 6E 2031 · Economy · Non-stop

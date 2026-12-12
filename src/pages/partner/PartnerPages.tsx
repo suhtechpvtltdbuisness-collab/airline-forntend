@@ -58,7 +58,7 @@ export function PartnerLogin() {
     })
   }
   return (
-    <Frame title="Partner login" subtitle="Sign in to your Two2Pay partner account.">
+    <Frame title="Partner login" subtitle="Sign in to your TwoPay partner account.">
       <form onSubmit={submit} className="space-y-4">
         {error && <Notice>{error}</Notice>}
         <Input label="Username" name="username" autoComplete="username" required />
@@ -136,7 +136,7 @@ export function PartnerHome() {
     ['Mobile', String(user?.mobile ?? '—')], ['Status', <Badge key="s" value={user?.status} />], ['Last login', fmtDate(user?.lastLoginAt)],
   ]
   return (
-    <Frame title={`Welcome, ${String(user?.firstName ?? 'partner')}`} subtitle="Your Two2Pay partner account" wide>
+    <Frame title={`Welcome, ${String(user?.firstName ?? 'partner')}`} subtitle="Your TwoPay partner account" wide>
       <dl className="grid grid-cols-[8rem_1fr] gap-y-3 text-sm">{rows.map(([k, v]) => <Fragment key={k}><dt className="text-muted">{k}</dt><dd>{v}</dd></Fragment>)}</dl>
       <Btn variant="ghost" onClick={() => logout().then(() => navigate('/partner/login'))}>Logout</Btn>
     </Frame>

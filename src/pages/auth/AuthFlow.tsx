@@ -57,7 +57,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'signup' }) {
   const resend = () => request && run(async () => begin(await resendOtp(request.requestId)))
 
   const title = request ? 'Verify your mobile' : mode === 'login' ? 'Welcome back' : 'Create Account'
-  const subtitle = request ? `Enter the code sent to +91 ${mobile}` : mode === 'login' ? 'Login to manage your trips and payments.' : 'Get started with Two2Pay'
+  const subtitle = request ? `Enter the code sent to +91 ${mobile}` : mode === 'login' ? 'Login to manage your trips and payments.' : 'Get started with TwoPay'
 
   return (
     <AuthLayout title={title} subtitle={subtitle} onSubmit={submit}>
@@ -79,7 +79,7 @@ export default function AuthFlow({ mode }: { mode: 'login' | 'signup' }) {
           </label>
           <AuthButton type="submit" disabled={busy}>{busy ? 'Sending code…' : 'Continue'} <ArrowRight className="size-4" /></AuthButton>
           <p className="text-center text-sm font-medium text-[#3d4f82]">
-            {mode === 'login' ? <>New to Two2Pay? <Link to="/signup" className="font-bold text-[#2f55d4] hover:underline">Sign Up</Link></> : <>Already have an account? <Link to="/login" className="font-bold text-[#2f55d4] hover:underline">Login</Link></>}
+            {mode === 'login' ? <>New to TwoPay? <Link to="/signup" className="font-bold text-[#2f55d4] hover:underline">Sign Up</Link></> : <>Already have an account? <Link to="/login" className="font-bold text-[#2f55d4] hover:underline">Login</Link></>}
           </p>
           <p className="text-center text-xs text-muted">We’ll text you a one-time code. No password needed.</p>
         </>

@@ -142,7 +142,7 @@ export default function ReceiptPage() {
         title: 'Bharat Connect – Payment Receipt',
         note: 'Thank you. We have received your payment. Please quote your B-Connect Transaction ID for any queries about this payment.',
         rows: receiptRows.map(([label, value]) => [label, typeof value === 'string' || typeof value === 'number' ? String(value) : '']),
-        footer: `Two2Pay · Downloaded on ${dateTime(new Date().toISOString())}${order.isMock ? ' · Test transaction: no bill was paid and no money was charged.' : ''}`,
+        footer: `TwoPay · Downloaded on ${dateTime(new Date().toISOString())}${order.isMock ? ' · Test transaction: no bill was paid and no money was charged.' : ''}`,
       })
     } catch (problem) { setFailure(errorText(problem)) } finally { setBusy(false) }
   }
