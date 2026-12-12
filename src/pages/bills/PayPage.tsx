@@ -11,6 +11,7 @@ import { money, receiptPath, toPaise, type Bill, type BillOrder, type BillerDeta
 import { payWithGateway } from '../../lib/pay'
 import { useApi } from '../../lib/useApi'
 import { cn, inr } from '../../utils/format'
+import BillerLogo from './BillerLogo'
 import ServiceShell from './ServiceShell'
 
 // At extra-large widths the steps and the summary are side by side and each scrolls by itself.
@@ -166,6 +167,7 @@ function PayForm({ biller, path }: { biller: BillerDetail; path: string }) {
   if (order) {
     return withSummary(
       <Card step="04" title="Bill Payment" subtitle="Check the details and confirm the payment.">
+        <div className="mb-4"><BillerLogo id={biller.id} name={biller.name} /></div>
         <Rows rows={[
           ['Biller category', biller.categoryName],
           ['Biller', order.details.biller],

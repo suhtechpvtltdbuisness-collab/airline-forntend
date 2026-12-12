@@ -64,7 +64,7 @@ export default function ReceiptPage() {
           <BillerLogo id={d?.billerId ?? ''} name={d?.biller ?? ''} />
           <h2 className="text-xl/7 font-semibold text-navy">{label}</h2>
         </div>
-        <BrandMark name="b-assured" small />
+        <BrandMark name="b-assured" />
       </div>
       {children}
     </Card>
@@ -177,7 +177,7 @@ export default function ReceiptPage() {
           {actions}
         </>
       ))}
-      {order && d && !success && <Card title="Payment receipt"><Rows rows={receiptRows} />{actions}</Card>}
+      {order && d && !success && <Card title="Payment receipt"><div className="mb-4"><BillerLogo id={d.billerId} name={d.biller} /></div><Rows rows={receiptRows} />{actions}</Card>}
     </BillLayout>
   )
 }
