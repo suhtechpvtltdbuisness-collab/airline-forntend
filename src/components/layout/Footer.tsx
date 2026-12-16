@@ -26,6 +26,14 @@ export default function Footer() {
             <Logo className="h-20 w-auto" />
             <p className="mt-4 text-xl font-semibold">Travel better. <span className="text-sun">Pay smarter.</span></p>
             <p className="mt-3 text-white/70">Your travel & utility companion, all in one place.</p>
+            <address className="mt-4 max-w-sm text-sm leading-6 text-white/70 not-italic">
+              <strong className="block text-white">TWOPAY PRIVATE LIMITED</strong>
+              P. No. 1598, SY No. 341, Safdar Nagar, Moosapet, Balanagar, Hyderabad, Telangana – 500018
+            </address>
+            <p className="mt-2 text-sm leading-6 text-white/70">
+              CIN: <span className="text-white">U63122TS2026PTC209303</span><br />
+              GSTIN: <span className="text-white">36AAMCT6658G1ZS</span>
+            </p>
           </div>
           {footerColumns.map((column) => (
             <div key={column.title} className="pt-2">
